@@ -3,235 +3,1037 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>상신스타그램</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter & Noto Sans KR & Grand Hotel -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Firebase Compat SDK (GitHub Pages 단일 파일 환경에서 가장 안정적) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
     :root {
-      --ig-bg: #ffffff;
-      --ig-surface: #fafafa;
-      --ig-border: #dbdbdb;
-      --ig-text: #262626;
-      --ig-muted: #737373;
-      --ig-blue: #0095f6;
-      --ig-grad: linear-gradient(45deg, #f58529, #dd2a7b, #8134af, #515bd4);
+      --bg: #fafafa;
+      --card: #ffffff;
+      --border: #dbdbdb;
+      --text: #262626;
+      --muted: #8e8e8e;
+      --blue: #0095f6;
+      --danger: #ed4956;
+      --ig-grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --team-A: #ef4444;
+      --team-B: #3b82f6;
+      --team-C: #10b981;
+      --team-D: #f59e0b;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #f3f4f6;
-      color: var(--ig-text);
-      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      overscroll-behavior-y: none;
+      margin: 0; padding: 0;
+      background: #efefef;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
     }
 
-    .app-container {
-      width: 100%;
+    .app-shell {
       max-width: 480px;
       min-height: 100dvh;
       margin: 0 auto;
-      background-color: var(--ig-bg);
-      border-left: 1px solid #e5e7eb;
-      border-right: 1px solid #e5e7eb;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+      background: var(--bg);
+      position: relative;
+      box-shadow: 0 0 24px rgba(0,0,0,0.06);
       display: flex;
       flex-direction: column;
-      position: relative;
     }
 
-    .ig-ring {
+    .hidden { display: none !important; }
+
+    /* 공통 버튼/입력 */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    /* 상단 오류 배너 */
+    #dbErrorBanner {
+      background: #fff1f2;
+      color: #be123c;
+      border-bottom: 1px solid #fecdd3;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* ==================== 인증 화면 ==================== */
+    .auth-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 22px;
+      background: var(--card);
+    }
+    .brand-logo {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
       background: var(--ig-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .brand-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      background: #f5f5f5;
+      padding: 3px;
+    }
+    .auth-tab {
+      padding: 9px;
+      font-weight: 600;
+      border-radius: 7px;
+      color: var(--muted);
+    }
+    .auth-tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
+    }
+    .input-box {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+      outline: none;
+    }
+    .input-box:focus {
+      border-color: #a8a8a8;
+      background: #fff;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .team-btn {
+      padding: 10px 0;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      background: #fff;
+      color: #555;
+    }
+    .team-btn.selected[data-team="A"] { border-color: var(--team-A); background: #fef2f2; color: var(--team-A); }
+    .team-btn.selected[data-team="B"] { border-color: var(--team-B); background: #eff6ff; color: var(--team-B); }
+    .team-btn.selected[data-team="C"] { border-color: var(--team-C); background: #ecfdf5; color: var(--team-C); }
+    .team-btn.selected[data-team="D"] { border-color: var(--team-D); background: #fffbeb; color: var(--team-D); }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .quota-badge {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .hq-entry-btn {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #262626;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #262626;
+      background: #fff;
+    }
+
+    /* ==================== 상단 헤더 ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 54px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar-logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      background: var(--ig-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .me-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+    }
+    .logout-btn {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 6px;
+    }
+
+    /* ==================== 메인 컨텐츠 ==================== */
+    .main-area {
+      flex: 1;
+      padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    /* 필터 바 */
+    .filter-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid #efefef;
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #efefef;
+      color: #555;
+    }
+    .chip.active {
+      background: #262626;
+      color: #fff;
+    }
+
+    .section-banner {
+      padding: 12px 14px;
+      background: var(--card);
+      border-bottom: 1px solid #efefef;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-banner h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .section-banner span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ==================== 인스타그램 피드 카드 ==================== */
+    .post-card {
+      background: var(--card);
+      border-bottom: 1px solid #efefef;
+      margin-bottom: 8px;
+    }
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .avatar-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       padding: 2px;
-      border-radius: 9999px;
-      display: inline-flex;
+      background: var(--ig-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .team-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .team-bg-A { background: var(--team-A); }
+    .team-bg-B { background: var(--team-B); }
+    .team-bg-C { background: var(--team-C); }
+    .team-bg-D { background: var(--team-D); }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .author-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    .post-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .vis-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #555;
+    }
+    .post-img-wrap {
+      width: 100%;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .post-img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      display: block;
+    }
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px 4px;
+    }
+    .like-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 0;
+    }
+    .like-btn.liked { color: var(--danger); }
+    .del-btn {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 6px;
+    }
+    .del-btn:hover { color: var(--danger); }
+    .post-caption {
+      padding: 2px 12px 12px;
+      font-size: 13.5px;
+      word-break: break-word;
+    }
+    .post-caption strong { margin-right: 6px; }
 
-    .pb-nav {
-      padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    /* ==================== 업로드 화면 ==================== */
+    .upload-box {
+      padding: 16px 14px;
+      background: var(--card);
+    }
+    .photo-picker {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 360px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .photo-picker img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #111;
+    }
+    .picker-placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+    .picker-placeholder .icon { font-size: 38px; margin-bottom: 8px; }
+
+    .vis-options {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .vis-card {
+      text-align: left;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .vis-card.selected {
+      border-color: var(--blue);
+      background: #f0f8ff;
+    }
+    .vis-card-title { font-weight: 700; font-size: 13.5px; }
+    .vis-card-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* ==================== 3열 그리드 (나만보기/프로필) ==================== */
+    .profile-head {
+      background: var(--card);
+      padding: 18px 14px 12px;
+      border-bottom: 1px solid #efefef;
+    }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .profile-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 3px;
+      background: var(--ig-grad);
+      flex-shrink: 0;
+    }
+    .profile-avatar-in {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+    }
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #efefef;
+      background: var(--card);
+    }
+    .sub-tab {
+      padding: 11px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .sub-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: #fff;
+    }
+    .grid-tile {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      overflow: hidden;
+      background: #f0f0f0;
+      cursor: pointer;
+    }
+    .grid-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .grid-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(0,0,0,0.62);
+      color: #fff;
     }
 
-    .safe-bottom {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+    /* ==================== 하단 네비게이션 ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 0;
+    }
+    .nav-btn .nav-icon { font-size: 20px; line-height: 1.1; }
+    .nav-btn.active { color: var(--text); font-weight: 800; }
+
+    /* ==================== 헤드쿼터(HQ) 6페이지 ==================== */
+    .hq-header {
+      background: #111827;
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .hq-title { font-size: 16px; font-weight: 800; }
+    .hq-exit {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hq-stats {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 8px 14px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hq-pages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 48px;
+      z-index: 35;
+    }
+    .hq-page-btn {
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b5563;
+      background: #f9fafb;
+      text-align: center;
+    }
+    .hq-page-btn.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .hq-page-header {
+      padding: 12px 14px;
+      background: #fff;
+      border-bottom: 1px solid #efefef;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hq-page-header h3 { margin: 0; font-size: 15px; }
+
+    /* ==================== 모달 & 토스트 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .lightbox-img {
+      width: 100%;
+      max-height: 60dvh;
+      object-fit: contain;
+      background: #111;
+      display: block;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-outline {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .btn-danger {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--danger);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--muted);
     }
-    .animate-fade-up {
-      animation: fadeUp 0.2s ease-out forwards;
+    .empty-state .big { font-size: 36px; margin-bottom: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,20,20,0.9);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <!-- DB 오류 안내 배너 -->
+    <div id="dbErrorBanner" class="hidden"></div>
 
-  <!-- Toast Notification Root -->
-  <div id="toast-root" class="fixed top-4 left-1/2 -translate-x-1/2 z-[1000] w-[90%] max-w-[420px] flex flex-col gap-2 pointer-events-none"></div>
+    <!-- ==================== 1. 로그인 / 회원가입 화면 ==================== -->
+    <section id="authView" class="auth-wrap">
+      <div class="brand-logo">상신스타그램</div>
+      <div class="brand-sub">우리끼리 공유하는 에버랜드 미션 앨범</div>
 
-  <!-- Main App Root -->
-  <div id="app"></div>
+      <div class="auth-tabs">
+        <button id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">로그인</button>
+        <button id="tabSignupBtn" class="auth-tab" onclick="switchAuthTab('signup')">회원가입</button>
+      </div>
 
-  <!-- Modal Root -->
-  <div id="modal-root"></div>
+      <!-- 로그인 폼 -->
+      <div id="loginForm">
+        <div class="field">
+          <label>이름</label>
+          <input id="loginName" class="input-box" type="text" placeholder="예: 유균성" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>비밀번호</label>
+          <input id="loginPin" class="input-box" type="password" inputmode="numeric" placeholder="가입 시 입력한 비밀번호" />
+        </div>
+        <button id="loginSubmitBtn" class="primary-btn" onclick="handleLogin()">로그인</button>
+      </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      <!-- 회원가입 폼 -->
+      <div id="signupForm" class="hidden">
+        <div class="field">
+          <label>이름 (실명)</label>
+          <input id="signupName" class="input-box" type="text" placeholder="예: 유균성" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>소속 조 선택</label>
+          <div class="team-grid">
+            <button type="button" class="team-btn selected" data-team="A" onclick="selectTeam('A')">A조</button>
+            <button type="button" class="team-btn" data-team="B" onclick="selectTeam('B')">B조</button>
+            <button type="button" class="team-btn" data-team="C" onclick="selectTeam('C')">C조</button>
+            <button type="button" class="team-btn" data-team="D" onclick="selectTeam('D')">D조</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>비밀번호 (숫자 4자리 권장)</label>
+          <input id="signupPin" class="input-box" type="password" inputmode="numeric" placeholder="예: 1234" />
+        </div>
+        <button id="signupSubmitBtn" class="primary-btn" onclick="handleSignup()">가입하고 시작하기</button>
+        <div id="quotaText" class="quota-badge">가입 현황 확인 중...</div>
+      </div>
 
+      <div class="auth-divider">운영진 전용</div>
+      <button class="hq-entry-btn" onclick="openHqLoginModal()">🛡️ 헤드쿼터(HQ) 로그인</button>
+    </section>
+
+    <!-- ==================== 2. 참가자 메인 화면 ==================== -->
+    <section id="memberView" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+      <header class="topbar">
+        <div class="topbar-logo">상신스타그램</div>
+        <div class="topbar-right">
+          <span id="meBadge" class="me-pill"></span>
+          <button class="logout-btn" onclick="handleLogout()">로그아웃</button>
+        </div>
+      </header>
+
+      <main class="main-area">
+        <!-- 탭 1: 전체 공개 피드 -->
+        <div id="tabPublic">
+          <div class="filter-strip" id="publicFilterBar">
+            <button class="chip active" data-filter="ALL" onclick="setPublicFilter('ALL')">전체 조</button>
+            <button class="chip" data-filter="A" onclick="setPublicFilter('A')">A조</button>
+            <button class="chip" data-filter="B" onclick="setPublicFilter('B')">B조</button>
+            <button class="chip" data-filter="C" onclick="setPublicFilter('C')">C조</button>
+            <button class="chip" data-filter="D" onclick="setPublicFilter('D')">D조</button>
+          </div>
+          <div id="publicFeedList"></div>
+        </div>
+
+        <!-- 탭 2: 우리 조 비공개 피드 -->
+        <div id="tabTeam" class="hidden">
+          <div class="section-banner">
+            <h2 id="teamFeedTitle">우리 조 비공개 앨범</h2>
+            <span>우리 조원 + HQ만 열람 가능</span>
+          </div>
+          <div id="teamFeedList"></div>
+        </div>
+
+        <!-- 탭 3: 사진 올리기 -->
+        <div id="tabUpload" class="hidden">
+          <div class="section-banner">
+            <h2>새 사진 올리기</h2>
+            <span>사진 전용 (자동 용량 최적화)</span>
+          </div>
+          <div class="upload-box">
+            <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+            <div class="photo-picker" onclick="document.getElementById('photoInput').click()">
+              <img id="photoPreview" class="hidden" alt="미리보기" />
+              <div id="pickerPlaceholder" class="picker-placeholder">
+                <div class="icon">📷</div>
+                <div style="font-weight:700; color:#262626; margin-bottom:4px;">사진 선택 또는 촬영하기</div>
+                <div style="font-size:12px;">터치해서 앨범이나 카메라를 열어주세요</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>공개 범위 선택</label>
+              <div class="vis-options">
+                <button type="button" class="vis-card selected" data-vis="public" onclick="selectVisibility('public')">
+                  <div>
+                    <div class="vis-card-title">🌐 전체 공개</div>
+                    <div class="vis-card-desc">A·B·C·D조 40명 전체 + HQ가 함께 봅니다</div>
+                  </div>
+                  <span class="vis-check">●</span>
+                </button>
+                <button type="button" class="vis-card" data-vis="team" onclick="selectVisibility('team')">
+                  <div>
+                    <div class="vis-card-title" id="visTeamLabel">👥 우리 조만 비공개</div>
+                    <div class="vis-card-desc">같은 조원 + HQ만 볼 수 있습니다</div>
+                  </div>
+                  <span class="vis-check">○</span>
+                </button>
+                <button type="button" class="vis-card" data-vis="private" onclick="selectVisibility('private')">
+                  <div>
+                    <div class="vis-card-title">🔒 나만 보기</div>
+                    <div class="vis-card-desc">나와 HQ만 볼 수 있습니다 (다른 조원 비공개)</div>
+                  </div>
+                  <span class="vis-check">○</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>사진 설명 (선택)</label>
+              <textarea id="captionInput" class="input-box" rows="2" maxlength="200" placeholder="미션 내용이나 한 줄 코멘트를 적어주세요"></textarea>
+            </div>
+
+            <button id="uploadSubmitBtn" class="primary-btn" onclick="handleUpload()">사진 업로드</button>
+          </div>
+        </div>
+
+        <!-- 탭 4: 나만 보기 / 내 보관함 -->
+        <div id="tabPrivate" class="hidden">
+          <div class="profile-head">
+            <div class="profile-row">
+              <div class="profile-avatar">
+                <div id="profileAvatarLetter" class="profile-avatar-in">A</div>
+              </div>
+              <div>
+                <div id="profileNameRow" style="font-size:17px; font-weight:800;"></div>
+                <div id="profileSubText" style="font-size:12.5px; color:var(--muted); margin-top:2px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sub-tabs">
+            <button id="subPrivateOnly" class="sub-tab active" onclick="switchProfileSub('private')">🔒 나만 보기</button>
+            <button id="subMyAll" class="sub-tab" onclick="switchProfileSub('all')">🖼️ 내가 올린 전체</button>
+          </div>
+          <div id="privateGridList"></div>
+        </div>
+      </main>
+
+      <!-- 하단 4탭 바 -->
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-tab="public" onclick="switchMemberTab('public')">
+          <span class="nav-icon">🏠</span><span>전체공개</span>
+        </button>
+        <button class="nav-btn" data-tab="team" onclick="switchMemberTab('team')">
+          <span class="nav-icon">👥</span><span>우리조</span>
+        </button>
+        <button class="nav-btn" data-tab="upload" onclick="switchMemberTab('upload')">
+          <span class="nav-icon">➕</span><span>올리기</span>
+        </button>
+        <button class="nav-btn" data-tab="private" onclick="switchMemberTab('private')">
+          <span class="nav-icon">🔒</span><span>나만보기</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== 3. 헤드쿼터(HQ) 6페이지 화면 ==================== -->
+    <section id="hqView" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+      <header class="hq-header">
+        <div class="hq-title">🛡️ 상신스타그램 HQ</div>
+        <button class="hq-exit" onclick="exitHqMode()">나가기</button>
+      </header>
+
+      <div id="hqStatsBar" class="hq-stats">가입 현황 불러오는 중...</div>
+
+      <!-- HQ 정확히 6개 페이지 버튼 -->
+      <div class="hq-pages">
+        <button class="hq-page-btn active" data-page="1" onclick="switchHqPage(1)">1P 전체공개</button>
+        <button class="hq-page-btn" data-page="2" onclick="switchHqPage(2)">2P A조 비공개</button>
+        <button class="hq-page-btn" data-page="3" onclick="switchHqPage(3)">3P B조 비공개</button>
+        <button class="hq-page-btn" data-page="4" onclick="switchHqPage(4)">4P C조 비공개</button>
+        <button class="hq-page-btn" data-page="5" onclick="switchHqPage(5)">5P D조 비공개</button>
+        <button class="hq-page-btn" data-page="6" onclick="switchHqPage(6)">6P 나만보기</button>
+      </div>
+
+      <div class="hq-page-header">
+        <h3 id="hqPageTitle">1페이지 · 전체 공개 사진</h3>
+        <span id="hqPageCount" style="font-size:12px; color:var(--muted); font-weight:700;">0장</span>
+      </div>
+
+      <main style="flex:1; padding-bottom:24px;">
+        <div id="hqFeedList"></div>
+      </main>
+    </section>
+  </div>
+
+  <!-- HQ 비밀번호 모달 -->
+  <div id="hqLoginModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeHqLoginModal()">
+    <div class="modal-card">
+      <div class="modal-body">
+        <h3 style="margin:0 0 6px; font-size:16px;">🛡️ 헤드쿼터(HQ) 인증</h3>
+        <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">관리자 비밀번호를 입력하세요. (기본값: 0000)</p>
+        <input id="hqPasswordInput" class="input-box" type="password" inputmode="numeric" placeholder="HQ 비밀번호" onkeydown="if(event.key==='Enter') handleHqLogin()" />
+        <div class="modal-actions">
+          <button class="btn-outline" onclick="closeHqLoginModal()">취소</button>
+          <button class="primary-btn" style="flex:1; margin:0;" onclick="handleHqLogin()">입장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진 크게 보기 / 다운로드 모달 -->
+  <div id="photoModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePhotoModal()">
+    <div class="modal-card">
+      <img id="modalImg" class="lightbox-img" alt="확대 사진" />
+      <div class="modal-body">
+        <div id="modalMeta" style="font-weight:700; margin-bottom:4px;"></div>
+        <div id="modalCaption" style="font-size:13px; color:#444; white-space:pre-wrap; word-break:break-word;"></div>
+        <div class="modal-actions">
+          <a id="modalDownloadBtn" class="btn-outline" download="sangshin_photo.jpg">⬇️ 사진 저장</a>
+          <button id="modalDeleteBtn" class="btn-danger hidden" onclick="deleteModalPost()">🗑️ 삭제</button>
+          <button class="btn-outline" onclick="closePhotoModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
     // =========================================================================
-    // ★ [GitHub Pages 배포용 설정]
-    //   실제 40명이 각자 폰에서 실시간으로 공유하려면 아래 USER_FIREBASE_CONFIG에
-    //   본인의 Firebase 웹 앱 설정을 붙여넣으세요.
-    //   비워두면(null) 자동으로 로컬(localStorage) 모드로 안전하게 동작합니다.
+    // [설정 영역] 사용자 Firebase 설정값 (이미 입력 완료) & 운영 설정
     // =========================================================================
-    const USER_FIREBASE_CONFIG = null;
-    /* 예시:
     const USER_FIREBASE_CONFIG = {
-      apiKey: "AIzaSy...",
-      authDomain: "your-project.firebaseapp.com",
-      projectId: "your-project",
-      storageBucket: "your-project.firebasestorage.app",
-      messagingSenderId: "123456789",
-      appId: "1:123456789:web:abcdef"
-    };
-    */
-
-    // ★ 기본 설정값
-    const HQ_PASSCODE = "0000"; // 헤드쿼터(HQ) 로그인 비밀번호 (테스트용 기본값: 0000)
-    const MAX_MEMBERS = 40;     // 최대 가입 인원
-    const DEFAULT_APP_ID = "sangshinstargam-v1";
-
-    // LocalStorage 키
-    const LS = {
-      session: "ssg_session_v1",
-      members: "ssg_members_v1",
-      posts: "ssg_posts_v1"
+      apiKey: "AIzaSyD8Il7puvBu-UAnenM04GXwRfD-A02sxbo",
+      authDomain: "prototype-5bad2.firebaseapp.com",
+      projectId: "prototype-5bad2",
+      storageBucket: "prototype-5bad2.firebasestorage.app",
+      messagingSenderId: "384795604656",
+      appId: "1:384795604656:web:dc691d16fd441399a82d75",
+      measurementId: "G-KGRJ3V62FT"
     };
 
-    // 4개 조 설정 (A조: Coral/Red, B조: Blue, C조: Emerald/Green, D조: Amber/Orange)
-    const TEAMS = {
-      A: { id: "A", label: "A조", color: "#ef4444", ring: "ring-red-400", badge: "bg-red-50 text-red-600 border-red-200", solid: "bg-red-500 text-white" },
-      B: { id: "B", label: "B조", color: "#3b82f6", ring: "ring-blue-400", badge: "bg-blue-50 text-blue-600 border-blue-200", solid: "bg-blue-500 text-white" },
-      C: { id: "C", label: "C조", color: "#10b981", ring: "ring-emerald-400", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", solid: "bg-emerald-500 text-white" },
-      D: { id: "D", label: "D조", color: "#f59e0b", ring: "ring-amber-400", badge: "bg-amber-50 text-amber-700 border-amber-200", solid: "bg-amber-500 text-white" }
-    };
-    const TEAM_IDS = ["A", "B", "C", "D"];
+    const HQ_PASSWORD = "0000";   // 필요 시 헤드쿼터 비밀번호 변경
+    const MAX_MEMBERS = 40;       // 최대 가입 인원
 
-    // 3단계 공개 범위 설정
-    const VISIBILITY = {
-      public: { id: "public", label: "전체 공개", short: "전체 공개", desc: "40명 모두가 한 화면에서 봄", badge: "bg-sky-50 text-sky-700 border-sky-200" },
-      team: { id: "team", label: "우리 조 비공개", short: "조 비공개", desc: "내 조원만 볼 수 있음", badge: "bg-purple-50 text-purple-700 border-purple-200" },
-      private: { id: "private", label: "나만 보기", short: "나만 보기", desc: "나와 HQ만 볼 수 있음", badge: "bg-amber-50 text-amber-800 border-amber-200" }
-    };
+    // Firebase 초기화
+    firebase.initializeApp(USER_FIREBASE_CONFIG);
+    const db = firebase.firestore();
 
-    // 헤드쿼터(HQ) 6페이지 정의
-    const HQ_PAGES = [
-      { page: 1, title: "전체 공개 사진", short: "1. 전체공개", type: "public", desc: "A·B·C·D 모든 조가 전체 공개로 올린 사진" },
-      { page: 2, title: "A조 비공개 사진", short: "2. A조", type: "team", team: "A", desc: "A조가 우리 조 비공개로 올린 사진" },
-      { page: 3, title: "B조 비공개 사진", short: "3. B조", type: "team", team: "B", desc: "B조가 우리 조 비공개로 올린 사진" },
-      { page: 4, title: "C조 비공개 사진", short: "4. C조", type: "team", team: "C", desc: "C조가 우리 조 비공개로 올린 사진" },
-      { page: 5, title: "D조 비공개 사진", short: "5. D조", type: "team", team: "D", desc: "D조가 우리 조 비공개로 올린 사진" },
-      { page: 6, title: "나만 보기로 올린 사진", short: "6. 나만보기", type: "private", desc: "모든 참가자가 나만 보기로 올린 사진" }
-    ];
-
-    // =========================================================================
-    // APP STATE
-    // =========================================================================
+    // 전역 상태
     const state = {
-      ready: false,
-      mode: "local", // "firebase" | "local"
-      appId: DEFAULT_APP_ID,
-      db: null,
-      auth: null,
-      fbUser: null,
-
-      members: [], // { id, team, name, pin, createdAt }
-      posts: [],   // { id, authorId, authorName, team, visibility, imageData, caption, likes: [], createdAt }
-
-      session: null, // { role: 'member', memberId } | { role: 'hq' } | null
-
-      // Auth UI
-      authTab: "login", // "login" | "signup"
+      user: null,                 // { id, name, team }
       selectedTeam: "A",
-
-      // Participant UI
-      activeTab: "home",      // "home" | "team" | "upload" | "profile"
-      homeView: "feed",       // "feed" | "grid"
-      teamView: "feed",       // "feed" | "grid"
-      profileTab: "private",  // "private" | "mine"
-
-      // Upload draft
-      upload: {
-        imageData: null,
-        sizeKB: 0,
-        visibility: "public",
-        caption: "",
-        compressing: false,
-        submitting: false
-      },
-
-      // HQ UI
-      hqPage: 1,         // 1..6
-      hqView: "grid",    // "grid" | "feed"
-
-      // Modal
-      modal: null // null | { type: 'postDetail', postId, isHq } | { type: 'hqLogin' } | { type: 'confirmDelete', postId }
+      selectedVisibility: "public",
+      compressedDataUrl: null,
+      memberTab: "public",
+      publicFilter: "ALL",
+      profileSub: "private",
+      hqMode: false,
+      hqPage: 1,
+      publicPosts: [],
+      teamPosts: [],
+      privatePosts: [],
+      myAllPosts: [],
+      hqPosts: [],
+      modalPost: null,
+      unsubscribers: []
     };
 
+    const SESSION_KEY = "sangshin_session_v2";
+
     // =========================================================================
-    // LUCIDE-STYLE INLINE SVG ICONS
+    // 유틸리티 함수
     // =========================================================================
-    function icon(name, cls = "w-5 h-5", filled = false) {
-      const a = `class="${cls}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"`;
-      const map = {
-        home: `<svg ${a}><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`,
-        shield: `<svg ${a}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-        users: `<svg ${a}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-        plusSquare: `<svg ${a}><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
-        lock: `<svg ${a}><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
-        user: `<svg ${a}><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/></svg>`,
-        heart: `<svg ${a}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        grid: `<svg ${a}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`,
-        list: `<svg ${a}><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`,
-        camera: `<svg ${a}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
-        trash: `<svg ${a}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
-        download: `<svg ${a}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-        logout: `<svg ${a}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
-        close: `<svg ${a}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-        chevLeft: `<svg ${a}><polyline points="15 18 9 12 15 6"/></svg>`,
-        chevRight: `<svg ${a}><polyline points="9 18 15 12 9 6"/></svg>`,
-        globe: `<svg ${a}><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>`
-      };
-      return map[name] || "";
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    // =========================================================================
-    // UTILITIES
-    // =========================================================================
-    function esc(v) {
-      return String(v ?? "")
+    function showDbError(err) {
+      console.error(err);
+      const banner = document.getElementById("dbErrorBanner");
+      const code = err && err.code ? err.code : "";
+      if (code === "permission-denied") {
+        banner.innerHTML = "<strong>⚠️ Firebase 권한 오류:</strong> Firebase 콘솔 → <b>Firestore Database → 규칙</b> 탭에서 <code>allow read, write: if true;</code> 로 변경 후 <b>게시</b>를 눌러주세요.";
+      } else if (code === "not-found" || String(err).includes("does not exist")) {
+        banner.innerHTML = "<strong>⚠️ 데이터베이스 미생성:</strong> Firebase 콘솔 → <b>빌드 → Firestore Database → 데이터베이스 만들기</b>(테스트 모드)를 먼저 완료해 주세요.";
+      } else {
+        banner.innerHTML = "<strong>⚠️ 서버 연결 오류:</strong> " + escapeHtml(err.message || String(err));
+      }
+      banner.classList.remove("hidden");
+    }
+
+    function clearDbError() {
+      document.getElementById("dbErrorBanner").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -239,145 +1041,374 @@
         .replace(/'/g, "&#39;");
     }
 
-    function genId(prefix) {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    }
-
-    function timeAgo(ts) {
+    function formatTime(ts) {
       if (!ts) return "방금 전";
-      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      const diff = Math.floor((Date.now() - ts) / 1000);
       if (diff < 60) return "방금 전";
-      const m = Math.floor(diff / 60);
-      if (m < 60) return `${m}분 전`;
-      const h = Math.floor(m / 60);
-      if (h < 24) return `${h}시간 전`;
+      if (diff < 3600) return Math.floor(diff / 60) + "분 전";
+      if (diff < 86400) return Math.floor(diff / 3600) + "시간 전";
       const d = new Date(ts);
-      return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
-    function toast(msg, tone = "dark") {
-      const root = document.getElementById("toast-root");
-      if (!root) return;
-      const colors = {
-        dark: "bg-neutral-900 text-white",
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white"
-      };
-      const el = document.createElement("div");
-      el.className = `${colors[tone] || colors.dark} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium text-center transition-all duration-200 opacity-0 -translate-y-2`;
-      el.textContent = msg;
-      root.appendChild(el);
-      requestAnimationFrame(() => el.classList.remove("opacity-0", "-translate-y-2"));
-      setTimeout(() => {
-        el.classList.add("opacity-0", "-translate-y-2");
-        setTimeout(() => el.remove(), 220);
-      }, 2500);
+    function visLabel(v) {
+      if (v === "public") return "🌐 전체공개";
+      if (v === "team") return "👥 조 비공개";
+      return "🔒 나만보기";
     }
 
-    function getMe() {
-      if (!state.session || state.session.role !== "member") return null;
-      return state.members.find((m) => m.id === state.session.memberId) || null;
+    function clearSubscriptions() {
+      state.unsubscribers.forEach(fn => { try { fn(); } catch (_) {} });
+      state.unsubscribers = [];
     }
 
-    function saveSession(sess) {
-      state.session = sess;
+    // =========================================================================
+    // 인증 (가입 / 로그인 / 자동로그인)
+    // =========================================================================
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
+      document.getElementById("tabSignupBtn").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("signupForm").classList.toggle("hidden", isLogin);
+      if (!isLogin) refreshMemberCount();
+    }
+
+    function selectTeam(team) {
+      state.selectedTeam = team;
+      document.querySelectorAll(".team-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.team === team);
+      });
+    }
+
+    async function refreshMemberCount() {
       try {
-        if (sess) localStorage.setItem(LS.session, JSON.stringify(sess));
-        else localStorage.removeItem(LS.session);
-      } catch {}
-    }
-
-    function loadSession() {
-      try {
-        const raw = localStorage.getItem(LS.session);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
+        const snap = await db.collection("users").get();
+        clearDbError();
+        document.getElementById("quotaText").textContent = `현재 가입 인원: ${snap.size} / ${MAX_MEMBERS}명`;
+      } catch (err) {
+        showDbError(err);
       }
     }
 
-    function teamAvatar(name, team, size = "w-8 h-8") {
-      const t = TEAMS[team] || TEAMS.A;
-      const ch = esc((name || "?").trim().charAt(0));
-      return `
-        <div class="ig-ring">
-          <div class="${size} rounded-full bg-white p-[1.5px] flex items-center justify-center">
-            <div class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-xs" style="background:${t.color};">
-              ${ch}
-            </div>
-          </div>
-        </div>`;
-    }
+    async function handleSignup() {
+      const name = document.getElementById("signupName").value.trim();
+      const pin = document.getElementById("signupPin").value.trim();
+      const team = state.selectedTeam;
 
-    function teamBadge(team) {
-      const t = TEAMS[team] || TEAMS.A;
-      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${t.badge}">${t.label}</span>`;
-    }
+      if (!name) return showToast("이름을 입력해 주세요.");
+      if (pin.length < 4) return showToast("비밀번호를 4자리 이상 입력해 주세요.");
 
-    function visBadge(vis) {
-      const v = VISIBILITY[vis] || VISIBILITY.public;
-      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold border ${v.badge}">${v.short}</span>`;
-    }
+      const btn = document.getElementById("signupSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "가입 처리 중...";
 
-    // =========================================================================
-    // CLIENT-SIDE PHOTO COMPRESSION (Canvas, max 1080px, JPEG ~0.75, < 250KB)
-    // =========================================================================
-    function compressImage(file) {
-      return new Promise((resolve, reject) => {
-        if (!file || !file.type.startsWith("image/")) {
-          reject(new Error("사진 파일만 선택할 수 있습니다."));
+      try {
+        const usersSnap = await db.collection("users").get();
+        clearDbError();
+
+        if (usersSnap.size >= MAX_MEMBERS) {
+          showToast(`최대 정원(${MAX_MEMBERS}명)이 모두 찼습니다.`);
           return;
         }
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("사진을 불러오지 못했습니다."));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("지원하지 않는 이미지 형식입니다."));
-          img.onload = () => {
-            const MAX = 1080;
-            let w = img.width;
-            let h = img.height;
-            if (w > MAX || h > MAX) {
-              if (w >= h) {
-                h = Math.round((h * MAX) / w);
-                w = MAX;
-              } else {
-                w = Math.round((w * MAX) / h);
-                h = MAX;
+
+        const docRef = db.collection("users").doc(name);
+        const existing = await docRef.get();
+        if (existing.exists) {
+          showToast("이미 가입된 이름입니다. 로그인 탭을 이용해 주세요.");
+          return;
+        }
+
+        const userData = {
+          id: name,
+          name,
+          team,
+          pin,
+          createdAt: Date.now()
+        };
+        await docRef.set(userData);
+        enterMemberMode({ id: name, name, team });
+        showToast(`${team}조 ${name}님, 가입을 환영합니다!`);
+      } catch (err) {
+        showDbError(err);
+        showToast("가입 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "가입하고 시작하기";
+      }
+    }
+
+    async function handleLogin() {
+      const name = document.getElementById("loginName").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+
+      if (!name || !pin) return showToast("이름과 비밀번호를 모두 입력해 주세요.");
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "로그인 중...";
+
+      try {
+        const doc = await db.collection("users").doc(name).get();
+        clearDbError();
+        if (!doc.exists) {
+          showToast("가입되지 않은 이름입니다. 먼저 회원가입해 주세요.");
+          return;
+        }
+        const data = doc.data();
+        if (String(data.pin) !== String(pin)) {
+          showToast("비밀번호가 일치하지 않습니다.");
+          return;
+        }
+        enterMemberMode({ id: data.id || name, name: data.name, team: data.team });
+        showToast(`환영합니다, ${data.team}조 ${data.name}님!`);
+      } catch (err) {
+        showDbError(err);
+        showToast("로그인 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "로그인";
+      }
+    }
+
+    function enterMemberMode(user) {
+      state.user = user;
+      state.hqMode = false;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("hqView").classList.add("hidden");
+      document.getElementById("memberView").classList.remove("hidden");
+
+      document.getElementById("meBadge").innerHTML =
+        `<span class="team-tag team-bg-${user.team}">${user.team}조</span>${escapeHtml(user.name)}`;
+      document.getElementById("teamFeedTitle").textContent = `${user.team}조 비공개 앨범`;
+      document.getElementById("visTeamLabel").textContent = `👥 ${user.team}조만 비공개`;
+      document.getElementById("profileAvatarLetter").textContent = user.team;
+      document.getElementById("profileNameRow").innerHTML =
+        `<span class="team-tag team-bg-${user.team}">${user.team}조</span>${escapeHtml(user.name)}`;
+
+      subscribeMemberFeeds();
+      switchMemberTab("public");
+    }
+
+    function handleLogout() {
+      clearSubscriptions();
+      state.user = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("memberView").classList.add("hidden");
+      document.getElementById("hqView").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+      document.getElementById("loginPin").value = "";
+      showToast("로그아웃되었습니다.");
+    }
+
+    // =========================================================================
+    // 참가자 실시간 구독 (단일 필드 조건만 사용해 복합 인덱스 오류 100% 방지)
+    // =========================================================================
+    function subscribeMemberFeeds() {
+      clearSubscriptions();
+      const me = state.user;
+      if (!me) return;
+
+      // 1) 전체 공개
+      const unsubPublic = db.collection("posts")
+        .where("scopeKey", "==", "public")
+        .onSnapshot(snap => {
+          clearDbError();
+          state.publicPosts = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderPublicFeed();
+        }, showDbError);
+
+      // 2) 우리 조 비공개 (본인 조 데이터만 수신)
+      const unsubTeam = db.collection("posts")
+        .where("scopeKey", "==", `team_${me.team}`)
+        .onSnapshot(snap => {
+          state.teamPosts = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderTeamFeed();
+        }, showDbError);
+
+      // 3) 내가 올린 전체 (나만 보기 + 내가 올린 공개/조 비공개)
+      const unsubMine = db.collection("posts")
+        .where("authorId", "==", me.id)
+        .onSnapshot(snap => {
+          const all = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.myAllPosts = all;
+          state.privatePosts = all.filter(p => p.visibility === "private");
+          renderPrivateTab();
+        }, showDbError);
+
+      state.unsubscribers.push(unsubPublic, unsubTeam, unsubMine);
+    }
+
+    // =========================================================================
+    // 참가자 탭 전환 & 렌더링
+    // =========================================================================
+    function switchMemberTab(tab) {
+      state.memberTab = tab;
+      ["public", "team", "upload", "private"].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function setPublicFilter(filter) {
+      state.publicFilter = filter;
+      document.querySelectorAll("#publicFilterBar .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.filter === filter);
+      });
+      renderPublicFeed();
+    }
+
+    function renderFeedCards(containerId, posts, emptyMsg, isHq = false) {
+      const container = document.getElementById(containerId);
+      if (!posts.length) {
+        container.innerHTML = `<div class="empty-state"><div class="big">📸</div><div>${emptyMsg}</div></div>`;
+        return;
+      }
+
+      const myId = state.user ? state.user.id : null;
+      container.innerHTML = posts.map(p => {
+        const likes = Array.isArray(p.likes) ? p.likes : [];
+        const liked = myId && likes.includes(myId);
+        const canDelete = isHq || (myId && p.authorId === myId);
+        return `
+          <article class="post-card">
+            <div class="post-header">
+              <div class="post-author">
+                <div class="avatar-ring">
+                  <div class="avatar-inner" style="color:var(--team-${p.team})">${escapeHtml(p.team)}</div>
+                </div>
+                <div>
+                  <div>
+                    <span class="team-tag team-bg-${escapeHtml(p.team)}">${escapeHtml(p.team)}조</span>
+                    <span class="author-name">${escapeHtml(p.authorName)}</span>
+                  </div>
+                  <div class="post-meta">${formatTime(p.createdAt)}</div>
+                </div>
+              </div>
+              <span class="vis-badge">${visLabel(p.visibility)}</span>
+            </div>
+
+            <div class="post-img-wrap" onclick="openPhotoModal('${p.id}')">
+              <img class="post-img" src="${p.imageData}" alt="업로드 사진" loading="lazy" />
+            </div>
+
+            <div class="post-actions">
+              ${isHq
+                ? `<span style="font-size:12.5px; color:var(--muted); font-weight:600;">❤️ 좋아요 ${likes.length}개</span>`
+                : `<button class="like-btn ${liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${liked ? "❤️" : "🤍"} <span>${likes.length}</span></button>`
               }
-            }
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${isHq ? `<button class="del-btn" style="color:var(--blue); font-weight:700;" onclick="openPhotoModal('${p.id}')">원본/저장</button>` : ""}
+                ${canDelete ? `<button class="del-btn" onclick="deletePost('${p.id}')">삭제</button>` : ""}
+              </div>
+            </div>
+
+            ${p.caption ? `<div class="post-caption"><strong>[${escapeHtml(p.team)}조] ${escapeHtml(p.authorName)}</strong>${escapeHtml(p.caption)}</div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderPublicFeed() {
+      const list = state.publicFilter === "ALL"
+        ? state.publicPosts
+        : state.publicPosts.filter(p => p.team === state.publicFilter);
+      renderFeedCards("publicFeedList", list, "아직 전체 공개된 사진이 없습니다.<br>첫 번째 미션 사진을 올려보세요!");
+    }
+
+    function renderTeamFeed() {
+      const t = state.user ? state.user.team : "";
+      renderFeedCards("teamFeedList", state.teamPosts, `아직 ${t}조 비공개 사진이 없습니다.<br>우리 조끼리만 볼 사진을 올려보세요!`);
+    }
+
+    function switchProfileSub(sub) {
+      state.profileSub = sub;
+      document.getElementById("subPrivateOnly").classList.toggle("active", sub === "private");
+      document.getElementById("subMyAll").classList.toggle("active", sub === "all");
+      renderPrivateTab();
+    }
+
+    function renderPrivateTab() {
+      document.getElementById("profileSubText").textContent =
+        `나만 보기 ${state.privatePosts.length}장 · 내가 올린 전체 ${state.myAllPosts.length}장`;
+
+      const list = state.profileSub === "private" ? state.privatePosts : state.myAllPosts;
+      const box = document.getElementById("privateGridList");
+
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state"><div class="big">🔒</div><div>${
+          state.profileSub === "private"
+            ? "나만 보기로 올린 사진이 없습니다."
+            : "아직 올린 사진이 없습니다."
+        }</div></div>`;
+        return;
+      }
+
+      box.innerHTML = `<div class="photo-grid">${list.map(p => `
+        <div class="grid-tile" onclick="openPhotoModal('${p.id}')">
+          <img src="${p.imageData}" alt="내 사진" loading="lazy" />
+          <span class="grid-badge">${p.visibility === "private" ? "🔒" : (p.visibility === "team" ? "👥" : "🌐")}</span>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    // =========================================================================
+    // 사진 압축 & 업로드 (Firestore 1MB 제한 안전 방어)
+    // =========================================================================
+    function selectVisibility(vis) {
+      state.selectedVisibility = vis;
+      document.querySelectorAll(".vis-card").forEach(card => {
+        const active = card.dataset.vis === vis;
+        card.classList.toggle("selected", active);
+        card.querySelector(".vis-check").textContent = active ? "●" : "○";
+      });
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("파일을 읽을 수 없습니다."));
+        reader.onload = e => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("이미지 형식이 올바르지 않습니다."));
+          img.onload = () => {
             const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
             const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
 
-            let quality = 0.75;
-            let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            let bytes = Math.round(dataUrl.length * 0.75);
+            let maxDim = 1080;
+            let quality = 0.78;
+            let dataUrl = "";
 
-            // Keep well under 250KB for safe Firestore document storage
-            while (bytes > 240 * 1024 && quality > 0.35) {
-              quality -= 0.08;
+            for (let attempt = 0; attempt < 5; attempt++) {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              canvas.width = w;
+              canvas.height = h;
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
               dataUrl = canvas.toDataURL("image/jpeg", quality);
-              bytes = Math.round(dataUrl.length * 0.75);
-            }
 
-            if (bytes > 245 * 1024) {
-              const c2 = document.createElement("canvas");
-              c2.width = Math.round(w * 0.75);
-              c2.height = Math.round(h * 0.75);
-              const ctx2 = c2.getContext("2d");
-              ctx2.fillStyle = "#ffffff";
-              ctx2.fillRect(0, 0, c2.width, c2.height);
-              ctx2.drawImage(canvas, 0, 0, c2.width, c2.height);
-              dataUrl = c2.toDataURL("image/jpeg", 0.65);
-              bytes = Math.round(dataUrl.length * 0.75);
+              if (dataUrl.length <= 720000) break; // Firestore 문서 1MB 한도 여유 확보
+              quality -= 0.14;
+              maxDim = Math.round(maxDim * 0.8);
             }
-
-            resolve({ dataUrl, sizeKB: Math.max(1, Math.round(bytes / 1024)) });
+            resolve(dataUrl);
           };
           img.src = e.target.result;
         };
@@ -385,1126 +1416,259 @@
       });
     }
 
-    // =========================================================================
-    // DATA LAYER (Firebase Firestore + LocalStorage Fallback)
-    // =========================================================================
-    function readLocal(key) {
+    async function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("사진 파일만 업로드할 수 있습니다.");
+        event.target.value = "";
+        return;
+      }
+
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
+        showToast("사진 최적화 중...");
+        const dataUrl = await compressImageFile(file);
+        state.compressedDataUrl = dataUrl;
+        const preview = document.getElementById("photoPreview");
+        preview.src = dataUrl;
+        preview.classList.remove("hidden");
+        document.getElementById("pickerPlaceholder").classList.add("hidden");
+      } catch (err) {
+        showToast("사진 처리에 실패했습니다.");
       }
     }
 
-    function writeLocal(key, arr) {
+    async function handleUpload() {
+      if (!state.user) return;
+      if (!state.compressedDataUrl) return showToast("먼저 사진을 선택해 주세요.");
+
+      const btn = document.getElementById("uploadSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "업로드 중...";
+
       try {
-        localStorage.setItem(key, JSON.stringify(arr));
-      } catch {
-        toast("저장 공간이 부족합니다. 오래된 사진을 삭제해 주세요.", "error");
-      }
-    }
+        const vis = state.selectedVisibility;
+        const me = state.user;
+        const caption = document.getElementById("captionInput").value.trim();
 
-    async function initBackend() {
-      state.session = loadSession();
+        let scopeKey = "public";
+        if (vis === "team") scopeKey = `team_${me.team}`;
+        else if (vis === "private") scopeKey = `private_${me.id}`;
 
-      // Determine Firebase config (Canvas injected OR user GitHub Pages config)
-      let fbConfig = null;
-      if (typeof __firebase_config !== "undefined" && __firebase_config) {
-        try {
-          fbConfig = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
-        } catch {}
-      } else if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey) {
-        fbConfig = USER_FIREBASE_CONFIG;
-      }
+        await db.collection("posts").add({
+          authorId: me.id,
+          authorName: me.name,
+          team: me.team,
+          visibility: vis,
+          scopeKey,
+          caption,
+          imageData: state.compressedDataUrl,
+          likes: [],
+          createdAt: Date.now()
+        });
 
-      if (typeof __app_id !== "undefined" && __app_id) {
-        state.appId = __app_id;
-      }
+        // 폼 초기화
+        state.compressedDataUrl = null;
+        document.getElementById("photoInput").value = "";
+        document.getElementById("photoPreview").classList.add("hidden");
+        document.getElementById("pickerPlaceholder").classList.remove("hidden");
+        document.getElementById("captionInput").value = "";
 
-      if (fbConfig && fbConfig.apiKey) {
-        try {
-          const app = initializeApp(fbConfig);
-          state.auth = getAuth(app);
-          state.db = getFirestore(app);
-
-          // RULE 3: Authenticate before any Firestore query
-          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-            const cred = await signInWithCustomToken(state.auth, __initial_auth_token);
-            state.fbUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(state.auth);
-            state.fbUser = cred.user;
-          }
-
-          state.mode = "firebase";
-          subscribeFirestore();
-          state.ready = true;
-          render();
-          return;
-        } catch (err) {
-          console.warn("Firebase 연결 실패, 로컬 모드로 전환합니다:", err);
+        showToast("사진이 업로드되었습니다!");
+        if (vis === "public") switchMemberTab("public");
+        else if (vis === "team") switchMemberTab("team");
+        else {
+          switchProfileSub("private");
+          switchMemberTab("private");
         }
-      }
-
-      // Fallback to localStorage mode
-      state.mode = "local";
-      state.members = readLocal(LS.members);
-      state.posts = readLocal(LS.posts).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      state.ready = true;
-      render();
-    }
-
-    function subscribeFirestore() {
-      if (!state.fbUser || !state.db) return;
-
-      // RULE 1 & RULE 2: Strict path, simple collection query without orderBy/where
-      const membersRef = collection(state.db, "artifacts", state.appId, "public", "data", "members");
-      onSnapshot(
-        membersRef,
-        (snap) => {
-          const list = [];
-          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-          state.members = list;
-          render();
-        },
-        (err) => {
-          console.error("members 구독 오류:", err);
-        }
-      );
-
-      const postsRef = collection(state.db, "artifacts", state.appId, "public", "data", "posts");
-      onSnapshot(
-        postsRef,
-        (snap) => {
-          const list = [];
-          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.posts = list;
-          render();
-        },
-        (err) => {
-          console.error("posts 구독 오류:", err);
-        }
-      );
-    }
-
-    async function createMember(member) {
-      if (state.mode === "firebase") {
-        if (!state.fbUser) return;
-        const ref = doc(state.db, "artifacts", state.appId, "public", "data", "members", member.id);
-        await setDoc(ref, member);
-      } else {
-        state.members.push(member);
-        writeLocal(LS.members, state.members);
-        render();
+      } catch (err) {
+        showDbError(err);
+        showToast("업로드에 실패했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "사진 업로드";
       }
     }
 
-    async function createPost(post) {
-      if (state.mode === "firebase") {
-        if (!state.fbUser) return;
-        const ref = doc(state.db, "artifacts", state.appId, "public", "data", "posts", post.id);
-        await setDoc(ref, post);
-      } else {
-        state.posts.unshift(post);
-        writeLocal(LS.posts, state.posts);
-        render();
+    // =========================================================================
+    // 좋아요 / 삭제 / 확대 모달
+    // =========================================================================
+    function findPostById(postId) {
+      const pools = [state.publicPosts, state.teamPosts, state.myAllPosts, state.hqPosts];
+      for (const arr of pools) {
+        const found = arr.find(p => p.id === postId);
+        if (found) return found;
       }
+      return null;
     }
 
     async function toggleLike(postId) {
-      const me = getMe();
-      if (!me) return;
-      const post = state.posts.find((p) => p.id === postId);
+      if (!state.user) return;
+      const post = findPostById(postId);
       if (!post) return;
-
-      const likes = Array.isArray(post.likes) ? [...post.likes] : [];
-      const idx = likes.indexOf(me.id);
-      if (idx >= 0) likes.splice(idx, 1);
-      else likes.push(me.id);
-
-      if (state.mode === "firebase") {
-        if (!state.fbUser) return;
-        const ref = doc(state.db, "artifacts", state.appId, "public", "data", "posts", postId);
-        await updateDoc(ref, { likes });
-      } else {
-        post.likes = likes;
-        writeLocal(LS.posts, state.posts);
-        render();
-      }
-    }
-
-    async function removePost(postId) {
-      if (state.mode === "firebase") {
-        if (!state.fbUser) return;
-        const ref = doc(state.db, "artifacts", state.appId, "public", "data", "posts", postId);
-        await deleteDoc(ref);
-      } else {
-        state.posts = state.posts.filter((p) => p.id !== postId);
-        writeLocal(LS.posts, state.posts);
-        render();
-      }
-    }
-
-    // =========================================================================
-    // DATA FILTERS
-    // =========================================================================
-    function getPublicPosts() {
-      return state.posts.filter((p) => p.visibility === "public");
-    }
-
-    function getTeamPrivatePosts(team) {
-      return state.posts.filter((p) => p.visibility === "team" && p.team === team);
-    }
-
-    function getMyPrivatePosts(memberId) {
-      return state.posts.filter((p) => p.visibility === "private" && p.authorId === memberId);
-    }
-
-    function getMyAllPosts(memberId) {
-      return state.posts.filter((p) => p.authorId === memberId);
-    }
-
-    function getHqPagePosts(pageNum) {
-      const cfg = HQ_PAGES.find((p) => p.page === pageNum) || HQ_PAGES[0];
-      if (cfg.type === "public") return state.posts.filter((p) => p.visibility === "public");
-      if (cfg.type === "team") return state.posts.filter((p) => p.visibility === "team" && p.team === cfg.team);
-      if (cfg.type === "private") return state.posts.filter((p) => p.visibility === "private");
-      return [];
-    }
-
-    // =========================================================================
-    // RENDER: AUTH SCREEN
-    // =========================================================================
-    function renderAuth() {
-      const isSignup = state.authTab === "signup";
-      const count = state.members.length;
-      const isFull = count >= MAX_MEMBERS;
-
-      return `
-        <div class="app-container justify-between px-6 py-8 bg-white">
-          <div>
-            ${state.mode === "local" ? `
-              <div class="mb-4 px-3 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-[11px] text-neutral-500 text-center">
-                로컬 모드 실행 중 · GitHub Pages 실시간 공유 시 Firebase 설정을 입력하세요
-              </div>
-            ` : ""}
-
-            <!-- Brand Header -->
-            <div class="text-center mt-4 mb-7">
-              <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 shadow-sm" style="background: var(--ig-grad);">
-                <div class="text-white">${icon("camera", "w-7 h-7")}</div>
-              </div>
-              <h1 class="text-2xl font-extrabold tracking-tight text-neutral-900">상신스타그램</h1>
-              <p class="text-xs text-neutral-500 mt-1">우리끼리만 공유하는 프라이빗 사진첩</p>
-              <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-neutral-100 text-[11px] font-semibold text-neutral-700">
-                가입 현황: <span class="${isFull ? "text-rose-600" : "text-neutral-900"}">${count} / ${MAX_MEMBERS}명</span>
-              </div>
-            </div>
-
-            <!-- Tabs -->
-            <div class="grid grid-cols-2 p-1 rounded-xl bg-neutral-100 mb-5">
-              <button data-action="authTab" data-tab="login"
-                class="py-2 text-xs font-bold rounded-lg transition ${!isSignup ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                로그인
-              </button>
-              <button data-action="authTab" data-tab="signup"
-                class="py-2 text-xs font-bold rounded-lg transition ${isSignup ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                회원가입
-              </button>
-            </div>
-
-            <!-- Form -->
-            <form id="auth-form" class="space-y-4">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">소속 조 선택</label>
-                <div class="grid grid-cols-4 gap-2">
-                  ${TEAM_IDS.map((tid) => {
-                    const t = TEAMS[tid];
-                    const active = state.selectedTeam === tid;
-                    return `
-                      <button type="button" data-action="selectTeam" data-team="${tid}"
-                        class="py-2.5 rounded-xl text-xs font-bold border transition ${active ? `${t.solid} border-transparent shadow-sm` : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50"}">
-                        ${t.label}
-                      </button>`;
-                  }).join("")}
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">이름</label>
-                <input id="auth-name" type="text" maxlength="12" required placeholder="실명 입력 (예: 김민수)"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 text-sm focus:bg-white focus:outline-none focus:border-neutral-900" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">비밀번호 (숫자 4자리)</label>
-                <input id="auth-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="숫자 4자리 (예: 1234)"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 text-sm tracking-widest focus:bg-white focus:outline-none focus:border-neutral-900" />
-              </div>
-
-              <button type="submit" ${isSignup && isFull ? "disabled" : ""}
-                class="w-full py-3 rounded-xl text-sm font-bold text-white bg-[#0095f6] hover:bg-[#1877f2] active:scale-[0.99] transition disabled:opacity-40">
-                ${isSignup ? (isFull ? "정원(40명) 마감" : "가입하고 시작하기") : "로그인"}
-              </button>
-            </form>
-          </div>
-
-          <!-- Discreet HQ Login Trigger -->
-          <div class="pt-6 mt-6 border-t border-neutral-100 text-center">
-            <button data-action="openHqLogin" class="text-xs font-medium text-neutral-400 hover:text-neutral-700 transition py-1 px-3">
-              헤드쿼터(HQ) 로그인
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // RENDER: INSTAGRAM POST CARD & 3-COL GRID
-    // =========================================================================
-    function renderPostCard(post, { isHq = false } = {}) {
-      const me = getMe();
+      const myId = state.user.id;
       const likes = Array.isArray(post.likes) ? post.likes : [];
-      const liked = me ? likes.includes(me.id) : false;
-      const canDelete = isHq || (me && post.authorId === me.id);
+      const already = likes.includes(myId);
 
-      return `
-        <article class="bg-white border-b border-neutral-200">
-          <!-- Card Header -->
-          <div class="flex items-center justify-between px-3.5 py-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${teamAvatar(post.authorName, post.team, "w-8 h-8")}
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-bold text-neutral-900 truncate">[${TEAMS[post.team]?.label || post.team}] ${esc(post.authorName)}</span>
-                  ${visBadge(post.visibility)}
-                </div>
-                <p class="text-[11px] text-neutral-400 leading-tight mt-0.5">${timeAgo(post.createdAt)}</p>
-              </div>
-            </div>
-            ${canDelete ? `
-              <button data-action="askDelete" data-id="${post.id}" title="삭제"
-                class="p-2 text-neutral-400 hover:text-rose-600 transition rounded-lg">
-                ${icon("trash", "w-4 h-4")}
-              </button>
-            ` : ""}
-          </div>
-
-          <!-- Photo -->
-          <div class="w-full bg-neutral-100 cursor-pointer" data-action="openDetail" data-id="${post.id}" data-hq="${isHq ? "1" : "0"}">
-            <img src="${post.imageData}" alt="업로드 사진" loading="lazy"
-              class="w-full max-h-[540px] object-cover block" />
-          </div>
-
-          <!-- Action Bar & Caption -->
-          <div class="px-3.5 pt-2.5 pb-3.5">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-3">
-                ${!isHq ? `
-                  <button data-action="toggleLike" data-id="${post.id}"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold ${liked ? "text-rose-500" : "text-neutral-800"} active:scale-95 transition">
-                    ${icon("heart", "w-6 h-6", liked)}
-                    <span>좋아요 ${likes.length}개</span>
-                  </button>
-                ` : `
-                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
-                    ${icon("heart", "w-5 h-5", likes.length > 0)}
-                    <span>좋아요 ${likes.length}개</span>
-                  </span>
-                `}
-              </div>
-              ${isHq ? `
-                <button data-action="downloadPhoto" data-id="${post.id}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-[11px] font-semibold text-neutral-700">
-                  ${icon("download", "w-3.5 h-3.5")} 저장
-                </button>
-              ` : ""}
-            </div>
-            ${post.caption ? `
-              <p class="text-[13px] text-neutral-800 leading-relaxed whitespace-pre-wrap break-words">
-                <span class="font-bold mr-1">[${TEAMS[post.team]?.label || post.team}] ${esc(post.authorName)}</span>${esc(post.caption)}
-              </p>
-            ` : ""}
-          </div>
-        </article>
-      `;
+      try {
+        await db.collection("posts").doc(postId).update({
+          likes: already
+            ? firebase.firestore.FieldValue.arrayRemove(myId)
+            : firebase.firestore.FieldValue.arrayUnion(myId)
+        });
+      } catch (err) {
+        showDbError(err);
+      }
     }
 
-    function renderPhotoGrid(posts, { isHq = false, showAuthorOverlay = true, showVisBadge = false } = {}) {
-      if (!posts.length) {
-        return `
-          <div class="py-16 px-6 text-center text-neutral-400">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-neutral-100 mb-3 text-neutral-400">
-              ${icon("camera", "w-6 h-6")}
-            </div>
-            <p class="text-sm font-semibold text-neutral-600">아직 올라온 사진이 없어요</p>
-            <p class="text-xs text-neutral-400 mt-1">첫 번째 사진을 올려보세요!</p>
-          </div>`;
+    async function deletePost(postId) {
+      if (!confirm("이 사진을 정말 삭제할까요?")) return;
+      try {
+        await db.collection("posts").doc(postId).delete();
+        showToast("삭제되었습니다.");
+        if (state.modalPost && state.modalPost.id === postId) closePhotoModal();
+      } catch (err) {
+        showDbError(err);
+        showToast("삭제에 실패했습니다.");
       }
+    }
 
-      return `
-        <div class="grid grid-cols-3 gap-[2px] bg-white">
-          ${posts.map((p) => {
-            const t = TEAMS[p.team] || TEAMS.A;
-            return `
-              <button data-action="openDetail" data-id="${p.id}" data-hq="${isHq ? "1" : "0"}"
-                class="relative aspect-square bg-neutral-100 overflow-hidden group text-left">
-                <img src="${p.imageData}" alt="사진" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
-                ${showVisBadge ? `
-                  <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-semibold">
-                    ${VISIBILITY[p.visibility]?.short || ""}
-                  </span>
-                ` : ""}
-                ${showAuthorOverlay ? `
-                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-1.5 py-1.5 flex items-center gap-1">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${t.color};"></span>
-                    <span class="text-[10px] font-semibold text-white truncate">${t.label} ${esc(p.authorName)}</span>
-                  </div>
-                ` : ""}
-              </button>
-            `;
-          }).join("")}
-        </div>
-      `;
+    function openPhotoModal(postId) {
+      const p = findPostById(postId);
+      if (!p) return;
+      state.modalPost = p;
+
+      document.getElementById("modalImg").src = p.imageData;
+      document.getElementById("modalMeta").innerHTML =
+        `<span class="team-tag team-bg-${escapeHtml(p.team)}">${escapeHtml(p.team)}조</span> ${escapeHtml(p.authorName)} · ${visLabel(p.visibility)} · <span style="font-weight:400; color:var(--muted);">${formatTime(p.createdAt)}</span>`;
+      document.getElementById("modalCaption").textContent = p.caption || "";
+
+      const dl = document.getElementById("modalDownloadBtn");
+      dl.href = p.imageData;
+      dl.download = `상신스타그램_${p.team}조_${p.authorName}_${p.createdAt || Date.now()}.jpg`;
+
+      const canDelete = state.hqMode || (state.user && p.authorId === state.user.id);
+      document.getElementById("modalDeleteBtn").classList.toggle("hidden", !canDelete);
+      document.getElementById("photoModal").classList.remove("hidden");
+    }
+
+    function closePhotoModal() {
+      document.getElementById("photoModal").classList.add("hidden");
+      state.modalPost = null;
+    }
+
+    function deleteModalPost() {
+      if (state.modalPost) deletePost(state.modalPost.id);
     }
 
     // =========================================================================
-    // RENDER: PARTICIPANT VIEW (4 TABS)
+    // 헤드쿼터(HQ) 6페이지 모드
     // =========================================================================
-    function renderParticipant() {
-      const me = getMe();
-      if (!me) {
-        saveSession(null);
-        return renderAuth();
+    const HQ_PAGE_INFO = {
+      1: { title: "1페이지 · 전체 공개 사진", field: "scopeKey", value: "public" },
+      2: { title: "2페이지 · A조 비공개 사진", field: "scopeKey", value: "team_A" },
+      3: { title: "3페이지 · B조 비공개 사진", field: "scopeKey", value: "team_B" },
+      4: { title: "4페이지 · C조 비공개 사진", field: "scopeKey", value: "team_C" },
+      5: { title: "5페이지 · D조 비공개 사진", field: "scopeKey", value: "team_D" },
+      6: { title: "6페이지 · 나만 보기 사진", field: "visibility", value: "private" }
+    };
+
+    function openHqLoginModal() {
+      document.getElementById("hqPasswordInput").value = "";
+      document.getElementById("hqLoginModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("hqPasswordInput").focus(), 60);
+    }
+
+    function closeHqLoginModal() {
+      document.getElementById("hqLoginModal").classList.add("hidden");
+    }
+
+    function handleHqLogin() {
+      const pw = document.getElementById("hqPasswordInput").value.trim();
+      if (pw !== HQ_PASSWORD) return showToast("HQ 비밀번호가 올바르지 않습니다.");
+      closeHqLoginModal();
+      enterHqMode();
+    }
+
+    function enterHqMode() {
+      clearSubscriptions();
+      state.hqMode = true;
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("memberView").classList.add("hidden");
+      document.getElementById("hqView").classList.remove("hidden");
+
+      // 가입자 실시간 현황 구독
+      const unsubUsers = db.collection("users").onSnapshot(snap => {
+        clearDbError();
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        snap.forEach(d => {
+          const t = d.data().team;
+          if (counts[t] !== undefined) counts[t]++;
+        });
+        document.getElementById("hqStatsBar").innerHTML =
+          `<span>총 가입: <b>${snap.size}/${MAX_MEMBERS}명</b></span>` +
+          `<span>A:${counts.A} · B:${counts.B} · C:${counts.C} · D:${counts.D}</span>`;
+      }, showDbError);
+      state.unsubscribers.push(unsubUsers);
+
+      switchHqPage(1);
+    }
+
+    let hqPageUnsub = null;
+    function switchHqPage(pageNum) {
+      state.hqPage = pageNum;
+      const info = HQ_PAGE_INFO[pageNum];
+
+      document.querySelectorAll(".hq-page-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.page) === pageNum);
+      });
+      document.getElementById("hqPageTitle").textContent = info.title;
+      document.getElementById("hqFeedList").innerHTML = `<div class="empty-state">불러오는 중...</div>`;
+
+      if (hqPageUnsub) {
+        try { hqPageUnsub(); } catch (_) {}
+        hqPageUnsub = null;
       }
 
-      let contentHtml = "";
+      hqPageUnsub = db.collection("posts")
+        .where(info.field, "==", info.value)
+        .onSnapshot(snap => {
+          clearDbError();
+          state.hqPosts = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          document.getElementById("hqPageCount").textContent = `${state.hqPosts.length}장`;
+          renderFeedCards("hqFeedList", state.hqPosts, "이 페이지에 등록된 사진이 아직 없습니다.", true);
+        }, showDbError);
+    }
 
-      // TAB 1: 전체 공개 피드
-      if (state.activeTab === "home") {
-        const posts = getPublicPosts();
-        contentHtml = `
-          <div class="flex items-center justify-between px-4 py-2.5 bg-neutral-50 border-b border-neutral-200">
-            <div class="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
-              ${icon("globe", "w-4 h-4 text-sky-600")}
-              <span>전체 공개 피드</span>
-              <span class="text-neutral-400 font-medium">(${posts.length})</span>
-            </div>
-            <div class="flex items-center bg-neutral-200/70 p-0.5 rounded-lg">
-              <button data-action="setHomeView" data-view="feed"
-                class="p-1.5 rounded-md ${state.homeView === "feed" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                ${icon("list", "w-3.5 h-3.5")}
-              </button>
-              <button data-action="setHomeView" data-view="grid"
-                class="p-1.5 rounded-md ${state.homeView === "grid" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                ${icon("grid", "w-3.5 h-3.5")}
-              </button>
-            </div>
-          </div>
-          ${posts.length === 0
-            ? renderPhotoGrid([])
-            : (state.homeView === "feed"
-                ? posts.map((p) => renderPostCard(p)).join("")
-                : renderPhotoGrid(posts, { showAuthorOverlay: true }))
+    function exitHqMode() {
+      if (hqPageUnsub) {
+        try { hqPageUnsub(); } catch (_) {}
+        hqPageUnsub = null;
+      }
+      clearSubscriptions();
+      state.hqMode = false;
+      document.getElementById("hqView").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 초기 부팅: 저장된 세션 자동 복구
+    // =========================================================================
+    (function initApp() {
+      try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name && parsed.team) {
+            enterMemberMode(parsed);
+            return;
           }
-        `;
-      }
-
-      // TAB 2: 우리 조 비공개
-      else if (state.activeTab === "team") {
-        const posts = getTeamPrivatePosts(me.team);
-        const t = TEAMS[me.team] || TEAMS.A;
-        contentHtml = `
-          <div class="flex items-center justify-between px-4 py-2.5 bg-neutral-50 border-b border-neutral-200">
-            <div class="flex items-center gap-2">
-              ${teamBadge(me.team)}
-              <span class="text-xs font-bold text-neutral-800">우리 조 비공개 피드</span>
-              <span class="text-xs text-neutral-400">(${posts.length})</span>
-            </div>
-            <div class="flex items-center bg-neutral-200/70 p-0.5 rounded-lg">
-              <button data-action="setTeamView" data-view="feed"
-                class="p-1.5 rounded-md ${state.teamView === "feed" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                ${icon("list", "w-3.5 h-3.5")}
-              </button>
-              <button data-action="setTeamView" data-view="grid"
-                class="p-1.5 rounded-md ${state.teamView === "grid" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                ${icon("grid", "w-3.5 h-3.5")}
-              </button>
-            </div>
-          </div>
-          <div class="px-4 py-2 bg-purple-50/70 border-b border-purple-100 text-[11px] text-purple-800">
-            ${t.label} 멤버와 HQ만 볼 수 있는 공간입니다. 다른 조에게는 보이지 않아요.
-          </div>
-          ${posts.length === 0
-            ? renderPhotoGrid([])
-            : (state.teamView === "feed"
-                ? posts.map((p) => renderPostCard(p)).join("")
-                : renderPhotoGrid(posts, { showAuthorOverlay: true }))
-          }
-        `;
-      }
-
-      // TAB 3: 사진 올리기
-      else if (state.activeTab === "upload") {
-        const u = state.upload;
-        contentHtml = `
-          <div class="p-4 space-y-5 animate-fade-up">
-            <div>
-              <h2 class="text-base font-extrabold text-neutral-900">새 사진 올리기</h2>
-              <p class="text-xs text-neutral-500 mt-0.5">사진만 업로드할 수 있으며, 자동으로 최적화되어 저장됩니다.</p>
-            </div>
-
-            <!-- Image Picker / Preview -->
-            <div>
-              <input id="photo-input" type="file" accept="image/*" class="hidden" />
-              ${u.imageData ? `
-                <div class="relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100">
-                  <img src="${u.imageData}" alt="미리보기" class="w-full max-h-80 object-contain bg-neutral-900/5" />
-                  <div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold">
-                    압축 완료 · ${u.sizeKB}KB
-                  </div>
-                  <button type="button" data-action="clearUpload"
-                    class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/70 text-white hover:bg-black">
-                    ${icon("close", "w-4 h-4")}
-                  </button>
-                </div>
-              ` : `
-                <label for="photo-input"
-                  class="flex flex-col items-center justify-center h-56 rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 hover:bg-neutral-100/80 cursor-pointer transition">
-                  ${u.compressing ? `
-                    <div class="w-7 h-7 border-2 border-neutral-300 border-t-neutral-900 rounded-full animate-spin mb-2"></div>
-                    <p class="text-xs font-semibold text-neutral-700">사진 압축 중...</p>
-                  ` : `
-                    <div class="w-12 h-12 rounded-full bg-white shadow-sm border border-neutral-200 flex items-center justify-center text-neutral-700 mb-2.5">
-                      ${icon("camera", "w-6 h-6")}
-                    </div>
-                    <p class="text-sm font-bold text-neutral-800">사진 선택 또는 촬영</p>
-                    <p class="text-[11px] text-neutral-400 mt-1">이미지 파일 전용 (동영상 불가)</p>
-                  `}
-                </label>
-              `}
-            </div>
-
-            <!-- Visibility Segmented Selector -->
-            <div>
-              <label class="block text-xs font-bold text-neutral-800 mb-2">공개 범위 선택</label>
-              <div class="space-y-2">
-                ${["public", "team", "private"].map((vid) => {
-                  const v = VISIBILITY[vid];
-                  const active = u.visibility === vid;
-                  const emoji = vid === "public" ? "🌐" : vid === "team" ? "👥" : "🔒";
-                  return `
-                    <button type="button" data-action="setVisibility" data-vis="${vid}"
-                      class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl border text-left transition ${active ? "border-neutral-900 bg-neutral-900 text-white shadow-sm" : "border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50"}">
-                      <div>
-                        <div class="text-xs font-bold">${emoji} ${v.label}</div>
-                        <div class="text-[11px] mt-0.5 ${active ? "text-neutral-300" : "text-neutral-500"}">${v.desc}</div>
-                      </div>
-                      <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${active ? "border-white" : "border-neutral-300"}">
-                        ${active ? `<div class="w-2 h-2 rounded-full bg-white"></div>` : ""}
-                      </div>
-                    </button>`;
-                }).join("")}
-              </div>
-            </div>
-
-            <!-- Caption -->
-            <div>
-              <label class="block text-xs font-bold text-neutral-800 mb-1.5">문구 (선택)</label>
-              <textarea id="upload-caption" rows="3" maxlength="300" placeholder="사진에 대한 설명이나 미션 내용을 적어주세요..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 text-sm focus:bg-white focus:outline-none focus:border-neutral-900 resize-none">${esc(u.caption)}</textarea>
-            </div>
-
-            <!-- Submit -->
-            <button type="button" data-action="submitPost" ${!u.imageData || u.submitting || u.compressing ? "disabled" : ""}
-              class="w-full py-3.5 rounded-xl text-sm font-bold text-white bg-[#0095f6] hover:bg-[#1877f2] transition disabled:opacity-40 flex items-center justify-center gap-2">
-              ${u.submitting ? `<span class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> 업로드 중...` : "사진 게시하기"}
-            </button>
-          </div>
-        `;
-      }
-
-      // TAB 4: 내 보관함 / 나만 보기
-      else if (state.activeTab === "profile") {
-        const myPrivate = getMyPrivatePosts(me.id);
-        const myAll = getMyAllPosts(me.id);
-        const showing = state.profileTab === "private" ? myPrivate : myAll;
-
-        contentHtml = `
-          <!-- Profile Header -->
-          <div class="px-5 py-5 bg-white border-b border-neutral-200">
-            <div class="flex items-center gap-4">
-              ${teamAvatar(me.name, me.team, "w-16 h-16")}
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2">
-                  ${teamBadge(me.team)}
-                  <h2 class="text-base font-extrabold text-neutral-900 truncate">${esc(me.name)}</h2>
-                </div>
-                <div class="grid grid-cols-2 gap-2 mt-3">
-                  <div class="bg-neutral-50 rounded-xl py-2 px-3 border border-neutral-100 text-center">
-                    <div class="text-sm font-extrabold text-neutral-900">${myAll.length}</div>
-                    <div class="text-[10px] text-neutral-500">내가 올린 사진</div>
-                  </div>
-                  <div class="bg-amber-50/60 rounded-xl py-2 px-3 border border-amber-100 text-center">
-                    <div class="text-sm font-extrabold text-amber-800">${myPrivate.length}</div>
-                    <div class="text-[10px] text-amber-700">🔒 나만 보기</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Profile Sub-tabs -->
-          <div class="grid grid-cols-2 border-b border-neutral-200 bg-white sticky top-[53px] z-10">
-            <button data-action="setProfileTab" data-tab="private"
-              class="py-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition ${state.profileTab === "private" ? "border-neutral-900 text-neutral-900" : "border-transparent text-neutral-400"}">
-              ${icon("lock", "w-3.5 h-3.5")} 나만 보기 (${myPrivate.length})
-            </button>
-            <button data-action="setProfileTab" data-tab="mine"
-              class="py-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition ${state.profileTab === "mine" ? "border-neutral-900 text-neutral-900" : "border-transparent text-neutral-400"}">
-              ${icon("grid", "w-3.5 h-3.5")} 내가 올린 사진 (${myAll.length})
-            </button>
-          </div>
-
-          ${renderPhotoGrid(showing, { showAuthorOverlay: false, showVisBadge: state.profileTab === "mine" })}
-        `;
-      }
-
-      return `
-        <div class="app-container">
-          <!-- Sticky Top Header -->
-          <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-neutral-200 px-4 h-[53px] flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-extrabold tracking-tight text-neutral-900">상신스타그램</span>
-              ${teamBadge(me.team)}
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-neutral-600">${esc(me.name)}</span>
-              <button data-action="logout" title="로그아웃" class="p-1.5 text-neutral-500 hover:text-neutral-900 rounded-lg">
-                ${icon("logout", "w-4 h-4")}
-              </button>
-            </div>
-          </header>
-
-          <!-- Scrollable Content -->
-          <main class="flex-1 pb-nav bg-white">
-            ${contentHtml}
-          </main>
-
-          <!-- Fixed Bottom Navigation (4 Tabs) -->
-          <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-neutral-200 z-40 safe-bottom">
-            <div class="grid grid-cols-4 h-14">
-              ${[
-                { id: "home", label: "전체공개", ic: "home" },
-                { id: "team", label: "우리조", ic: "shield" },
-                { id: "upload", label: "올리기", ic: "plusSquare" },
-                { id: "profile", label: "나만보기", ic: "lock" }
-              ].map((t) => {
-                const active = state.activeTab === t.id;
-                return `
-                  <button data-action="setTab" data-tab="${t.id}"
-                    class="flex flex-col items-center justify-center gap-0.5 transition ${active ? "text-neutral-900 font-bold" : "text-neutral-400"}">
-                    ${icon(t.ic, "w-5 h-5", active && t.id === "home")}
-                    <span class="text-[10px]">${t.label}</span>
-                  </button>`;
-              }).join("")}
-            </div>
-          </nav>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // RENDER: HEADQUARTERS (HQ) VIEW — STRICTLY 6 PAGES
-    // =========================================================================
-    function renderHQ() {
-      const pageCfg = HQ_PAGES.find((p) => p.page === state.hqPage) || HQ_PAGES[0];
-      const posts = getHqPagePosts(state.hqPage);
-
-      return `
-        <div class="app-container">
-          <!-- HQ Header -->
-          <header class="sticky top-0 z-30 bg-neutral-900 text-white px-4 py-3 flex items-center justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <h1 class="text-base font-extrabold tracking-tight">상신스타그램 HQ</h1>
-                <span class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold">관리자</span>
-              </div>
-              <p class="text-[11px] text-neutral-300 mt-0.5">
-                총 사진 ${state.posts.length}장 · 가입 인원 ${state.members.length}/${MAX_MEMBERS}명
-              </p>
-            </div>
-            <button data-action="logout"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">
-              ${icon("logout", "w-3.5 h-3.5")} 나가기
-            </button>
-          </header>
-
-          <!-- 6-Page Numbered Tabs -->
-          <div class="bg-white border-b border-neutral-200 px-3 pt-2.5 pb-2 sticky top-[62px] z-20">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold text-neutral-900">페이지 ${state.hqPage} / 6 · ${pageCfg.title}</span>
-              <div class="flex items-center gap-1">
-                <button data-action="hqPrev" ${state.hqPage <= 1 ? "disabled" : ""}
-                  class="p-1 rounded-lg border border-neutral-200 text-neutral-700 disabled:opacity-30">
-                  ${icon("chevLeft", "w-4 h-4")}
-                </button>
-                <button data-action="hqNext" ${state.hqPage >= 6 ? "disabled" : ""}
-                  class="p-1 rounded-lg border border-neutral-200 text-neutral-700 disabled:opacity-30">
-                  ${icon("chevRight", "w-4 h-4")}
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-6 gap-1">
-              ${HQ_PAGES.map((p) => {
-                const cnt = getHqPagePosts(p.page).length;
-                const active = state.hqPage === p.page;
-                return `
-                  <button data-action="setHqPage" data-page="${p.page}"
-                    class="py-1.5 px-1 rounded-lg border text-center transition ${active ? "bg-neutral-900 text-white border-neutral-900" : "bg-neutral-50 text-neutral-600 border-neutral-200 hover:bg-neutral-100"}">
-                    <div class="text-[11px] font-extrabold leading-none">${p.page}P</div>
-                    <div class="text-[9px] mt-1 truncate ${active ? "text-neutral-300" : "text-neutral-400"}">${cnt}장</div>
-                  </button>`;
-              }).join("")}
-            </div>
-          </div>
-
-          <!-- Current Page Sub-bar -->
-          <div class="flex items-center justify-between px-4 py-2.5 bg-neutral-50 border-b border-neutral-200">
-            <p class="text-[11px] text-neutral-600 truncate pr-2">${pageCfg.desc} (${posts.length}장)</p>
-            <div class="flex items-center bg-neutral-200/70 p-0.5 rounded-lg shrink-0">
-              <button data-action="setHqView" data-view="grid"
-                class="p-1.5 rounded-md ${state.hqView === "grid" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                ${icon("grid", "w-3.5 h-3.5")}
-              </button>
-              <button data-action="setHqView" data-view="feed"
-                class="p-1.5 rounded-md ${state.hqView === "feed" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500"}">
-                ${icon("list", "w-3.5 h-3.5")}
-              </button>
-            </div>
-          </div>
-
-          <!-- HQ Photos -->
-          <main class="flex-1 bg-white pb-8">
-            ${posts.length === 0
-              ? renderPhotoGrid([])
-              : (state.hqView === "grid"
-                  ? renderPhotoGrid(posts, { isHq: true, showAuthorOverlay: true })
-                  : posts.map((p) => renderPostCard(p, { isHq: true })).join(""))
-            }
-          </main>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // RENDER: MODALS
-    // =========================================================================
-    function renderModal() {
-      const root = document.getElementById("modal-root");
-      if (!state.modal) {
-        root.innerHTML = "";
-        return;
-      }
-
-      // 1. HQ Login Modal
-      if (state.modal.type === "hqLogin") {
-        root.innerHTML = `
-          <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" data-action="closeModalBackdrop">
-            <div class="w-full max-w-xs bg-white rounded-2xl p-5 shadow-xl animate-fade-up">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-extrabold text-neutral-900">헤드쿼터(HQ) 로그인</h3>
-                <button data-action="closeModal" class="p-1 text-neutral-400 hover:text-neutral-800">${icon("close", "w-4 h-4")}</button>
-              </div>
-              <form id="hq-login-form" class="space-y-3">
-                <input id="hq-pass" type="password" inputmode="numeric" required placeholder="관리자 비밀번호 (기본: 0000)"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold">
-                  HQ 대시보드 입장
-                </button>
-              </form>
-            </div>
-          </div>`;
-        return;
-      }
-
-      // 2. Post Detail Modal
-      if (state.modal.type === "postDetail") {
-        const post = state.posts.find((p) => p.id === state.modal.postId);
-        if (!post) {
-          state.modal = null;
-          root.innerHTML = "";
-          return;
         }
-        const me = getMe();
-        const isHq = Boolean(state.modal.isHq);
-        const canDelete = isHq || (me && post.authorId === me.id);
-        const likes = Array.isArray(post.likes) ? post.likes : [];
-        const liked = me ? likes.includes(me.id) : false;
-
-        root.innerHTML = `
-          <div class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3" data-action="closeModalBackdrop">
-            <div class="w-full max-w-[440px] max-h-[90dvh] bg-white rounded-2xl overflow-hidden flex flex-col shadow-2xl animate-fade-up">
-              <!-- Modal Header -->
-              <div class="flex items-center justify-between px-4 py-3 border-b border-neutral-200">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  ${teamAvatar(post.authorName, post.team, "w-8 h-8")}
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-xs font-bold text-neutral-900 truncate">[${TEAMS[post.team]?.label || post.team}] ${esc(post.authorName)}</span>
-                      ${visBadge(post.visibility)}
-                    </div>
-                    <p class="text-[10px] text-neutral-400">${timeAgo(post.createdAt)}</p>
-                  </div>
-                </div>
-                <button data-action="closeModal" class="p-1.5 text-neutral-500 hover:text-neutral-900">${icon("close", "w-5 h-5")}</button>
-              </div>
-
-              <!-- Image -->
-              <div class="bg-neutral-950 flex-1 overflow-y-auto flex items-center justify-center">
-                <img src="${post.imageData}" alt="상세 사진" class="w-full max-h-[60dvh] object-contain" />
-              </div>
-
-              <!-- Footer -->
-              <div class="p-4 border-t border-neutral-200 bg-white space-y-2.5">
-                ${post.caption ? `<p class="text-xs text-neutral-800 whitespace-pre-wrap break-words">${esc(post.caption)}</p>` : ""}
-                <div class="flex items-center justify-between pt-1">
-                  ${!isHq ? `
-                    <button data-action="toggleLike" data-id="${post.id}"
-                      class="inline-flex items-center gap-1.5 text-xs font-bold ${liked ? "text-rose-500" : "text-neutral-800"}">
-                      ${icon("heart", "w-5 h-5", liked)} 좋아요 ${likes.length}개
-                    </button>
-                  ` : `<span class="text-xs font-semibold text-neutral-500">좋아요 ${likes.length}개</span>`}
-
-                  <div class="flex items-center gap-2">
-                    <button data-action="downloadPhoto" data-id="${post.id}"
-                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold text-neutral-800">
-                      ${icon("download", "w-3.5 h-3.5")} 다운로드
-                    </button>
-                    ${canDelete ? `
-                      <button data-action="askDelete" data-id="${post.id}"
-                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600">
-                        ${icon("trash", "w-3.5 h-3.5")} 삭제
-                      </button>
-                    ` : ""}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>`;
-        return;
-      }
-
-      // 3. Delete Confirmation Modal (No browser confirm())
-      if (state.modal.type === "confirmDelete") {
-        root.innerHTML = `
-          <div class="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4" data-action="closeModalBackdrop">
-            <div class="w-full max-w-xs bg-white rounded-2xl p-5 shadow-xl text-center animate-fade-up">
-              <h3 class="text-sm font-extrabold text-neutral-900">사진을 삭제할까요?</h3>
-              <p class="text-xs text-neutral-500 mt-1.5">삭제한 사진은 복구할 수 없습니다.</p>
-              <div class="grid grid-cols-2 gap-2 mt-4">
-                <button data-action="closeModal" class="py-2.5 rounded-xl bg-neutral-100 text-neutral-700 text-xs font-bold">취소</button>
-                <button data-action="confirmDelete" data-id="${state.modal.postId}" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">삭제</button>
-              </div>
-            </div>
-          </div>`;
-      }
-    }
-
-    // =========================================================================
-    // MAIN RENDER
-    // =========================================================================
-    function render() {
-      const app = document.getElementById("app");
-      if (!state.ready) {
-        app.innerHTML = `
-          <div class="app-container items-center justify-center">
-            <div class="w-8 h-8 border-2 border-neutral-200 border-t-neutral-900 rounded-full animate-spin"></div>
-          </div>`;
-        return;
-      }
-
-      if (!state.session) {
-        app.innerHTML = renderAuth();
-      } else if (state.session.role === "hq") {
-        app.innerHTML = renderHQ();
-      } else {
-        app.innerHTML = renderParticipant();
-      }
-
-      renderModal();
-    }
-
-    // =========================================================================
-    // EVENT DELEGATION
-    // =========================================================================
-    document.addEventListener("click", async (e) => {
-      const target = e.target.closest("[data-action]");
-      if (!target) return;
-
-      const action = target.dataset.action;
-
-      if (action === "closeModalBackdrop") {
-        if (e.target === target) {
-          state.modal = null;
-          renderModal();
-        }
-        return;
-      }
-
-      if (action === "closeModal") {
-        state.modal = null;
-        renderModal();
-        return;
-      }
-
-      if (action === "authTab") {
-        state.authTab = target.dataset.tab;
-        render();
-        return;
-      }
-
-      if (action === "selectTeam") {
-        state.selectedTeam = target.dataset.team;
-        render();
-        return;
-      }
-
-      if (action === "openHqLogin") {
-        state.modal = { type: "hqLogin" };
-        renderModal();
-        return;
-      }
-
-      if (action === "logout") {
-        saveSession(null);
-        state.activeTab = "home";
-        state.modal = null;
-        toast("로그아웃되었습니다.");
-        render();
-        return;
-      }
-
-      if (action === "setTab") {
-        state.activeTab = target.dataset.tab;
-        window.scrollTo({ top: 0, behavior: "instant" });
-        render();
-        return;
-      }
-
-      if (action === "setHomeView") {
-        state.homeView = target.dataset.view;
-        render();
-        return;
-      }
-
-      if (action === "setTeamView") {
-        state.teamView = target.dataset.view;
-        render();
-        return;
-      }
-
-      if (action === "setProfileTab") {
-        state.profileTab = target.dataset.tab;
-        render();
-        return;
-      }
-
-      if (action === "setVisibility") {
-        state.upload.visibility = target.dataset.vis;
-        render();
-        return;
-      }
-
-      if (action === "clearUpload") {
-        state.upload.imageData = null;
-        state.upload.sizeKB = 0;
-        render();
-        return;
-      }
-
-      if (action === "submitPost") {
-        const me = getMe();
-        if (!me || !state.upload.imageData) return;
-        state.upload.submitting = true;
-        render();
-        try {
-          const post = {
-            id: genId("post"),
-            authorId: me.id,
-            authorName: me.name,
-            team: me.team,
-            visibility: state.upload.visibility,
-            imageData: state.upload.imageData,
-            caption: (state.upload.caption || "").trim(),
-            likes: [],
-            createdAt: Date.now()
-          };
-          await createPost(post);
-          const vis = state.upload.visibility;
-          state.upload = { imageData: null, sizeKB: 0, visibility: "public", caption: "", compressing: false, submitting: false };
-          state.activeTab = vis === "public" ? "home" : vis === "team" ? "team" : "profile";
-          if (vis === "private") state.profileTab = "private";
-          toast("사진이 업로드되었습니다!", "success");
-          render();
-        } catch (err) {
-          console.error(err);
-          state.upload.submitting = false;
-          toast("업로드에 실패했습니다. 다시 시도해 주세요.", "error");
-          render();
-        }
-        return;
-      }
-
-      if (action === "toggleLike") {
-        await toggleLike(target.dataset.id);
-        return;
-      }
-
-      if (action === "openDetail") {
-        state.modal = { type: "postDetail", postId: target.dataset.id, isHq: target.dataset.hq === "1" };
-        renderModal();
-        return;
-      }
-
-      if (action === "askDelete") {
-        state.modal = { type: "confirmDelete", postId: target.dataset.id };
-        renderModal();
-        return;
-      }
-
-      if (action === "confirmDelete") {
-        const postId = target.dataset.id;
-        await removePost(postId);
-        state.modal = null;
-        toast("사진이 삭제되었습니다.");
-        render();
-        return;
-      }
-
-      if (action === "downloadPhoto") {
-        const post = state.posts.find((p) => p.id === target.dataset.id);
-        if (!post) return;
-        const a = document.createElement("a");
-        a.href = post.imageData;
-        a.download = `상신스타그램_${post.team}조_${post.authorName}_${post.id}.jpg`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        toast("사진 다운로드를 시작합니다.");
-        return;
-      }
-
-      // HQ Controls
-      if (action === "setHqPage") {
-        state.hqPage = Number(target.dataset.page);
-        window.scrollTo({ top: 0, behavior: "instant" });
-        render();
-        return;
-      }
-
-      if (action === "hqPrev" && state.hqPage > 1) {
-        state.hqPage -= 1;
-        render();
-        return;
-      }
-
-      if (action === "hqNext" && state.hqPage < 6) {
-        state.hqPage += 1;
-        render();
-        return;
-      }
-
-      if (action === "setHqView") {
-        state.hqView = target.dataset.view;
-        render();
-        return;
-      }
-    });
-
-    // Form Submissions
-    document.addEventListener("submit", async (e) => {
-      if (e.target.id === "auth-form") {
-        e.preventDefault();
-        const team = state.selectedTeam;
-        const name = (document.getElementById("auth-name")?.value || "").trim();
-        const pin = (document.getElementById("auth-pin")?.value || "").trim();
-
-        if (!name) return toast("이름을 입력해 주세요.", "error");
-        if (!/^\d{4}$/.test(pin)) return toast("비밀번호는 숫자 4자리로 입력해 주세요.", "error");
-
-        if (state.authTab === "signup") {
-          if (state.members.length >= MAX_MEMBERS) {
-            return toast(`최대 가입 인원(${MAX_MEMBERS}명)이 마감되었습니다.`, "error");
-          }
-          const dup = state.members.find((m) => m.team === team && m.name === name);
-          if (dup) {
-            return toast(`${TEAMS[team].label}에 이미 '${name}' 님이 가입되어 있습니다.`, "error");
-          }
-          const member = { id: genId("mem"), team, name, pin, createdAt: Date.now() };
-          await createMember(member);
-          saveSession({ role: "member", memberId: member.id });
-          toast(`${TEAMS[team].label} ${name} 님, 환영합니다!`, "success");
-          render();
-        } else {
-          const found = state.members.find((m) => m.team === team && m.name === name && m.pin === pin);
-          if (!found) {
-            return toast("조, 이름 또는 비밀번호가 일치하지 않습니다.", "error");
-          }
-          saveSession({ role: "member", memberId: found.id });
-          toast(`${TEAMS[team].label} ${found.name} 님으로 로그인했습니다.`, "success");
-          render();
-        }
-        return;
-      }
-
-      if (e.target.id === "hq-login-form") {
-        e.preventDefault();
-        const pass = (document.getElementById("hq-pass")?.value || "").trim();
-        if (pass !== HQ_PASSCODE) {
-          return toast("HQ 비밀번호가 올바르지 않습니다.", "error");
-        }
-        state.modal = null;
-        state.hqPage = 1;
-        saveSession({ role: "hq" });
-        toast("헤드쿼터(HQ) 모드로 입장했습니다.", "success");
-        render();
-      }
-    });
-
-    // File & Caption Inputs
-    document.addEventListener("change", async (e) => {
-      if (e.target.id === "photo-input") {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        state.upload.compressing = true;
-        render();
-        try {
-          const { dataUrl, sizeKB } = await compressImage(file);
-          state.upload.imageData = dataUrl;
-          state.upload.sizeKB = sizeKB;
-          state.upload.compressing = false;
-          render();
-        } catch (err) {
-          state.upload.compressing = false;
-          toast(err.message || "사진 처리에 실패했습니다.", "error");
-          render();
-        }
-      }
-    });
-
-    document.addEventListener("input", (e) => {
-      if (e.target.id === "upload-caption") {
-        state.upload.caption = e.target.value;
-      }
-    });
-
-    // Boot
-    initBackend();
+      } catch (_) {}
+      refreshMemberCount();
+    })();
   </script>
 </body>
 </html>
