@@ -716,4 +716,769 @@
     ];
 
     const BINGO_LINES = [
-      [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16
+      [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+      [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+      [0,6,12,18,24], [4,8,12,16,20]
+    ];
+
+    // 상태 관리
+    let currentUser = JSON.parse(localStorage.getItem("ss_user") || "null");
+    let isHQMode = sessionStorage.getItem("ss_hq_mode") === "1";
+    let selectedTeamForAuth = "A";
+    let currentFeedFilter = "public";
+    let loadedPosts = [];
+    let lastVisibleDoc = null;
+    let hasMorePosts = true;
+    let teamBingoCells = {};
+    let uploadPhotoData = null;
+    let uploadVisibility = "public";
+    let hqAllPosts = [];
+    let hqAwards = { pulitzer: null, variety: null };
+    let hqAwardFilter = "pulitzer";
+    let previewCellIndex = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 2400);
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return "";
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return "방금 전";
+      if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
+      const d = new Date(ts);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function calcBingoStats(cells = {}) {
+      const filledKeys = Object.keys(cells).filter((k) => cells[k] && cells[k].thumb);
+      const filledSet = new Set(filledKeys.map(Number));
+      let lineCount = 0;
+      const inLineCells = new Set();
+      for (const line of BINGO_LINES) {
+        if (line.every((idx) => filledSet.has(idx))) {
+          lineCount++;
+          line.forEach((idx) => inLineCells.add(idx));
+        }
+      }
+      return { count: filledSet.size, lines: lineCount, inLineCells };
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const makeDataUrl = (maxDim, quality) => {
+              let { width, height } = img;
+              if (width > height && width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else if (height >= width && height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+              return canvas.toDataURL("image/jpeg", quality);
+            };
+            resolve({
+              full: makeDataUrl(900, 0.65),
+              thumb: makeDataUrl(180, 0.55)
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================
+    // 로그인 모드 전환 (참가자 vs HQ 운영진)
+    // =========================================================
+    $("authModeRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      const mode = btn.dataset.mode;
+      $("authModeRow").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+      $("studentAuthForm").classList.toggle("hidden", mode !== "student");
+      $("hqAuthForm").classList.toggle("hidden", mode !== "hq");
+    });
+
+    $("teamSelectRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      selectedTeamForAuth = btn.dataset.team;
+      $("teamSelectRow").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+
+    // 참가자 로그인
+    $("authSubmitBtn").addEventListener("click", async () => {
+      const name = $("loginName").value.trim();
+      const password = $("loginPw").value.trim();
+      const team = selectedTeamForAuth;
+      if (!name || !password) return showToast("이름과 비밀번호를 입력해주세요.");
+
+      const btn = $("authSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "확인 중...";
+      try {
+        const userId = `${team}_${name}`;
+        const ref = doc(db, "users", userId);
+        const snap = await getDoc(ref);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.password !== password) {
+            showToast("비밀번호가 일치하지 않습니다.");
+            return;
+          }
+          currentUser = { id: userId, name: data.name, team: data.team };
+          showToast(`${team}조 ${name}님 다시 오셨네요!`);
+        } else {
+          await setDoc(ref, { name, team, password, createdAt: Date.now() });
+          currentUser = { id: userId, name, team };
+          showToast(`${team}조 ${name}님 가입 완료!`);
+        }
+        localStorage.setItem("ss_user", JSON.stringify(currentUser));
+        sessionStorage.removeItem("ss_hq_mode");
+        isHQMode = false;
+        initScreen();
+      } catch (err) {
+        console.error(err);
+        showToast("DB 연결 오류: firebaseConfig를 확인해주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "참가자 입장하기";
+      }
+    });
+
+    // HQ 운영진 바로 로그인
+    $("hqLoginBtn").addEventListener("click", () => {
+      if ($("hqLoginPw").value.trim() === HQ_PASSWORD) {
+        isHQMode = true;
+        sessionStorage.setItem("ss_hq_mode", "1");
+        $("hqLoginPw").value = "";
+        initScreen();
+      } else {
+        showToast("HQ 비밀번호가 올바르지 않습니다.");
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("ss_user");
+      currentUser = null;
+      initScreen();
+      showToast("로그아웃되었습니다.");
+    });
+
+    $("hqLogoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("ss_hq_mode");
+      isHQMode = false;
+      initScreen();
+      showToast("HQ에서 로그아웃되었습니다.");
+    });
+
+    // =========================================================
+    // 화면 라우팅
+    // =========================================================
+    async function initScreen() {
+      $("authScreen").classList.add("hidden");
+      $("appScreen").classList.add("hidden");
+      $("hqScreen").classList.add("hidden");
+
+      if (isHQMode) {
+        $("hqScreen").classList.remove("hidden");
+        await loadHQDashboard();
+        return;
+      }
+
+      if (!currentUser) {
+        $("authScreen").classList.remove("hidden");
+        return;
+      }
+
+      $("appScreen").classList.remove("hidden");
+      $("topTeamBadge").textContent = `${currentUser.team}조`;
+      $("topUserName").textContent = currentUser.name;
+      $("filterTeamBtn").textContent = `우리 조 (${currentUser.team}조)`;
+      $("myProfileInfo").textContent = `${currentUser.team}조 · ${currentUser.name} (계정 ID: ${currentUser.id})`;
+
+      buildMissionOptions();
+      await Promise.all([loadLiveNotice(), loadTeamBingo(), loadFeed(true)]);
+    }
+
+    function switchTab(tabId) {
+      ["tabFeed", "tabMission", "tabUpload", "tabMy"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== tabId);
+      });
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      if (tabId === "tabMission") loadTeamBingo();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    $("topUserChip").addEventListener("click", () => switchTab("tabMy"));
+    $("feedBingoBanner").addEventListener("click", () => switchTab("tabMission"));
+
+    function buildMissionOptions() {
+      const sel = $("missionSelect");
+      let html = `<option value="">연결 안 함 (자유 업로드)</option>`;
+      html += `<optgroup label="⚡ 1분 컷">`;
+      QUICK_MISSIONS.forEach((m) => { html += `<option value="quick:${m.id}">⚡ ${m.title}</option>`; });
+      html += `</optgroup><optgroup label="🎯 5×5 조별 빙고 (25칸)">`;
+      BINGO_ITEMS.forEach((label, idx) => { html += `<option value="bingo:${idx}">#${idx + 1} ${label}</option>`; });
+      html += `</optgroup>`;
+      sel.innerHTML = html;
+
+      $("quickMissionList").innerHTML = QUICK_MISSIONS.map((m) => `
+        <div class="quick-card">
+          <div>
+            <div class="quick-title">⚡ ${m.title}</div>
+            <div class="quick-desc">${m.desc}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-quick="${m.id}">올리기</button>
+        </div>
+      `).join("");
+
+      $("quickMissionList").querySelectorAll("[data-quick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("missionSelect").value = `quick:${btn.dataset.quick}`;
+          switchTab("tabUpload");
+        });
+      });
+    }
+
+    async function loadLiveNotice() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "liveNotice"));
+        const text = snap.exists() ? (snap.data().text || "").trim() : "";
+        const box = $("liveNoticeBox");
+        if (text) {
+          box.textContent = `📢 ${text}`;
+          box.classList.remove("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    // =========================================================
+    // 피드
+    // =========================================================
+    $("feedFilterRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      currentFeedFilter = btn.dataset.filter;
+      $("feedFilterRow").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+      renderFeed();
+    });
+
+    async function loadFeed(reset = false) {
+      if (reset) {
+        loadedPosts = [];
+        lastVisibleDoc = null;
+        hasMorePosts = true;
+        $("feedList").innerHTML = `<div class="empty-state">불러오는 중...</div>`;
+      }
+      if (!hasMorePosts) return;
+
+      try {
+        const q = lastVisibleDoc
+          ? query(collection(db, "posts"), orderBy("createdAt", "desc"), startAfter(lastVisibleDoc), limit(PAGE_SIZE))
+          : query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(PAGE_SIZE));
+
+        const snap = await getDocs(q);
+        if (snap.docs.length < PAGE_SIZE) hasMorePosts = false;
+        if (snap.docs.length > 0) {
+          lastVisibleDoc = snap.docs[snap.docs.length - 1];
+          snap.docs.forEach((d) => loadedPosts.push({ id: d.id, ...d.data() }));
+        }
+        $("loadMoreBtn").classList.toggle("hidden", !hasMorePosts);
+        renderFeed();
+      } catch (err) {
+        console.error(err);
+        $("feedList").innerHTML = `<div class="empty-state">피드를 불러오지 못했습니다.</div>`;
+      }
+    }
+
+    $("loadMoreBtn").addEventListener("click", () => loadFeed(false));
+
+    function renderFeed() {
+      const filtered = loadedPosts.filter((p) => {
+        if (currentFeedFilter === "public") return p.visibility === "public";
+        if (currentFeedFilter === "team") return p.team === currentUser.team && p.visibility !== "private";
+        if (currentFeedFilter === "private") return p.authorId === currentUser.id;
+        return false;
+      });
+
+      if (filtered.length === 0) {
+        $("feedList").innerHTML = `<div class="empty-state">아직 올라온 사진이 없습니다.<br/>하단 <b>➕ 올리기</b>로 첫 사진을 남겨보세요!</div>`;
+        return;
+      }
+
+      $("feedList").innerHTML = filtered.map((p) => {
+        const likes = Array.isArray(p.likes) ? p.likes : [];
+        const cheers = Array.isArray(p.cheers) ? p.cheers : [];
+        const liked = likes.includes(currentUser.id);
+        const cheered = cheers.includes(currentUser.id);
+
+        const tags = [];
+        if (p.visibility === "team") tags.push(`<span class="tag">👥 우리 조 전용</span>`);
+        if (p.visibility === "private") tags.push(`<span class="tag">🔒 나만 보기</span>`);
+        if (p.missionLabel) tags.push(`<span class="tag">#${escapeHtml(p.missionLabel)}</span>`);
+        if (p.nomPulitzer) tags.push(`<span class="tag gold">🏆 퓰리쳐상 후보</span>`);
+        if (p.nomVariety) tags.push(`<span class="tag gold">😂 예능상 후보</span>`);
+
+        return `
+          <article class="post-card">
+            <div class="post-head">
+              <div class="post-author">
+                <span class="team-dot">${escapeHtml(p.team)}조</span>
+                <span>${escapeHtml(p.authorName)}</span>
+              </div>
+              <span class="post-time">${timeAgo(p.createdAt)}</span>
+            </div>
+            <img class="post-img" src="${p.image}" loading="lazy" alt="사진" />
+            <div class="post-body">
+              ${tags.length ? `<div class="tag-row">${tags.join("")}</div>` : ""}
+              ${p.caption ? `<p class="post-caption">${escapeHtml(p.caption)}</p>` : ""}
+              <div class="post-actions">
+                <div class="react-group">
+                  <button class="react-btn ${liked ? "active" : ""}" data-react="likes" data-id="${p.id}">❤️ <span>${likes.length}</span></button>
+                  <button class="react-btn ${cheered ? "active" : ""}" data-react="cheers" data-id="${p.id}">👍 <span>${cheers.length}</span></button>
+                </div>
+                ${p.authorId === currentUser.id ? `<button class="btn btn-outline btn-sm" data-del="${p.id}">삭제</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    $("feedList").addEventListener("click", async (e) => {
+      const reactBtn = e.target.closest("[data-react]");
+      if (reactBtn) {
+        const postId = reactBtn.dataset.id;
+        const field = reactBtn.dataset.react;
+        const post = loadedPosts.find((p) => p.id === postId);
+        if (!post) return;
+        const arr = Array.isArray(post[field]) ? post[field] : [];
+        const has = arr.includes(currentUser.id);
+
+        post[field] = has ? arr.filter((id) => id !== currentUser.id) : [...arr, currentUser.id];
+        renderFeed();
+        try {
+          await updateDoc(doc(db, "posts", postId), {
+            [field]: has ? arrayRemove(currentUser.id) : arrayUnion(currentUser.id)
+          });
+        } catch (err) { console.error(err); }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del]");
+      if (delBtn) {
+        if (!confirm("이 게시물을 삭제할까요?")) return;
+        const postId = delBtn.dataset.del;
+        try {
+          await deleteDoc(doc(db, "posts", postId));
+          loadedPosts = loadedPosts.filter((p) => p.id !== postId);
+          renderFeed();
+          showToast("게시물이 삭제되었습니다.");
+        } catch (err) { showToast("삭제 중 오류가 발생했습니다."); }
+      }
+    });
+
+    // =========================================================
+    // 5×5 조별 빙고
+    // =========================================================
+    $("missionSubTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      const sub = btn.dataset.sub;
+      $("missionSubTabs").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+      $("subBingo").classList.toggle("hidden", sub !== "bingo");
+      $("subQuick").classList.toggle("hidden", sub !== "quick");
+    });
+
+    async function loadTeamBingo() {
+      try {
+        const snap = await getDoc(doc(db, "bingo", currentUser.team));
+        teamBingoCells = snap.exists() ? (snap.data().cells || {}) : {};
+        renderBingo();
+      } catch (err) { console.error(err); }
+    }
+
+    function renderBingo() {
+      const { count, lines, inLineCells } = calcBingoStats(teamBingoCells);
+      const pct = Math.round((count / 25) * 100);
+
+      $("bannerTitle").textContent = `🔥 ${currentUser.team}조 5×5 빙고 ${count}/25 달성 (${pct}%)`;
+      $("bannerLines").textContent = `빙고 ${lines}줄 완성!`;
+      $("bannerBar").style.width = `${pct}%`;
+
+      $("bingoHeaderTitle").textContent = `${currentUser.team}조 5×5 에버랜드 빙고`;
+      $("bingoHeaderStat").textContent = `${count}/25 칸 · ${lines}줄 완성`;
+
+      $("bingoGrid").innerHTML = BINGO_ITEMS.map((label, idx) => {
+        const cell = teamBingoCells[idx];
+        if (cell && cell.thumb) {
+          const lineCls = inLineCells.has(idx) ? "in-line" : "";
+          return `
+            <div class="bingo-cell filled ${lineCls}" data-cell="${idx}">
+              <img src="${cell.thumb}" alt="${label}" />
+              <div class="bingo-overlay">${escapeHtml(label)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="bingo-cell" data-cell="${idx}">
+            <div class="bingo-plus">+</div>
+            <div class="bingo-label">${escapeHtml(label)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("bingoGrid").addEventListener("click", (e) => {
+      const cellEl = e.target.closest("[data-cell]");
+      if (!cellEl) return;
+      const idx = Number(cellEl.dataset.cell);
+      const existing = teamBingoCells[idx];
+
+      if (existing && existing.thumb) {
+        previewCellIndex = idx;
+        $("previewTitle").textContent = `#${idx + 1} ${BINGO_ITEMS[idx]}`;
+        $("previewImg").src = existing.thumb;
+        $("previewMeta").textContent = `달성자: ${currentUser.team}조 ${existing.authorName} · ${timeAgo(existing.createdAt)}`;
+        $("previewModal").classList.remove("hidden");
+      } else {
+        $("missionSelect").value = `bingo:${idx}`;
+        switchTab("tabUpload");
+        showToast(`'${BINGO_ITEMS[idx]}' 칸이 선택되었습니다.`);
+      }
+    });
+
+    $("closePreviewBtn").addEventListener("click", () => $("previewModal").classList.add("hidden"));
+    $("replaceBingoBtn").addEventListener("click", () => {
+      $("previewModal").classList.add("hidden");
+      $("missionSelect").value = `bingo:${previewCellIndex}`;
+      switchTab("tabUpload");
+    });
+
+    // =========================================================
+    // 사진 업로드
+    // =========================================================
+    $("uploadBox").addEventListener("click", () => $("photoInput").click());
+
+    $("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        showToast("사진을 가볍게 압축하는 중...");
+        uploadPhotoData = await compressImage(file);
+        $("uploadBox").innerHTML = `<img src="${uploadPhotoData.full}" alt="미리보기" />`;
+      } catch (err) {
+        showToast("사진을 불러올 수 없습니다.");
+      }
+    });
+
+    $("visSelectRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      uploadVisibility = btn.dataset.vis;
+      $("visSelectRow").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+
+    $("submitPostBtn").addEventListener("click", async () => {
+      if (!uploadPhotoData) return showToast("먼저 사진을 선택해주세요!");
+
+      const btn = $("submitPostBtn");
+      btn.disabled = true;
+      btn.textContent = "올리는 중...";
+
+      try {
+        const missionVal = $("missionSelect").value;
+        let missionType = "";
+        let missionLabel = "";
+        let bingoIndex = null;
+
+        if (missionVal.startsWith("bingo:")) {
+          bingoIndex = Number(missionVal.split(":")[1]);
+          missionType = "bingo";
+          missionLabel = `빙고:${BINGO_ITEMS[bingoIndex]}`;
+        } else if (missionVal.startsWith("quick:")) {
+          const qId = missionVal.split(":")[1];
+          const found = QUICK_MISSIONS.find((m) => m.id === qId);
+          missionType = "quick";
+          missionLabel = found ? found.title : "1분컷";
+        }
+
+        const now = Date.now();
+        const postDoc = {
+          authorId: currentUser.id,
+          authorName: currentUser.name,
+          team: currentUser.team,
+          image: uploadPhotoData.full,
+          visibility: uploadVisibility,
+          caption: $("captionInput").value.trim(),
+          missionType,
+          missionLabel,
+          bingoIndex,
+          nomPulitzer: $("chkPulitzer").checked,
+          nomVariety: $("chkVariety").checked,
+          likes: [],
+          cheers: [],
+          createdAt: now
+        };
+
+        const added = await addDoc(collection(db, "posts"), postDoc);
+
+        if (bingoIndex !== null && uploadVisibility !== "private") {
+          await setDoc(doc(db, "bingo", currentUser.team), {
+            cells: {
+              [bingoIndex]: {
+                authorName: currentUser.name,
+                thumb: uploadPhotoData.thumb,
+                postId: added.id,
+                createdAt: now
+              }
+            }
+          }, { merge: true });
+        }
+
+        uploadPhotoData = null;
+        $("photoInput").value = "";
+        $("uploadBox").innerHTML = `
+          <div style="font-size:28px;">📷</div>
+          <div style="font-size:13px; font-weight:700; margin-top:6px;">사진 찍기 또는 앨범에서 선택</div>
+          <div style="font-size:11px; color:var(--sub); margin-top:3px;">업로드 시 자동으로 가볍게 압축됩니다</div>
+        `;
+        $("captionInput").value = "";
+        $("missionSelect").value = "";
+        $("chkPulitzer").checked = false;
+        $("chkVariety").checked = false;
+
+        showToast("업로드 완료!");
+        await Promise.all([loadTeamBingo(), loadFeed(true)]);
+        switchTab(bingoIndex !== null ? "tabMission" : "tabFeed");
+      } catch (err) {
+        console.error(err);
+        showToast("업로드에 실패했습니다. 네트워크를 확인해주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "게시물 올리기";
+      }
+    });
+
+    // =========================================================
+    // HQ 대시보드
+    // =========================================================
+    $("hqRefreshBtn").addEventListener("click", loadHQDashboard);
+
+    async function loadHQDashboard() {
+      try {
+        const [postsSnap, usersSnap, awardsSnap, noticeSnap, ...bingoSnaps] = await Promise.all([
+          getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"))),
+          getDocs(collection(db, "users")),
+          getDoc(doc(db, "settings", "awards")),
+          getDoc(doc(db, "settings", "liveNotice")),
+          ...TEAMS.map((t) => getDoc(doc(db, "bingo", t)))
+        ]);
+
+        hqAllPosts = postsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        hqAwards = awardsSnap.exists() ? awardsSnap.data() : { pulitzer: null, variety: null };
+        $("hqNoticeInput").value = noticeSnap.exists() ? (noticeSnap.data().text || "") : "";
+
+        $("hqTotalPosts").textContent = `${hqAllPosts.length}장`;
+        $("hqTotalUsers").textContent = `${usersSnap.size}명`;
+
+        const teamCounts = { A: 0, B: 0, C: 0, D: 0 };
+        const userMap = {};
+        hqAllPosts.forEach((p) => {
+          if (teamCounts[p.team] !== undefined) teamCounts[p.team]++;
+          const key = `${p.team}조 ${p.authorName}`;
+          userMap[key] = (userMap[key] || 0) + 1;
+        });
+
+        const teamStats = TEAMS.map((t, i) => {
+          const cells = bingoSnaps[i].exists() ? (bingoSnaps[i].data().cells || {}) : {};
+          const bs = calcBingoStats(cells);
+          return { team: t, count: teamCounts[t], bingoCount: bs.count, bingoLines: bs.lines };
+        }).sort((a, b) => b.count - a.count);
+
+        $("hqTopTeam").textContent = teamStats[0].count > 0 ? `${teamStats[0].team}조` : "-";
+
+        $("hqTeamRanks").innerHTML = teamStats.map((t, idx) => `
+          <div class="rank-row">
+            <div><b>${idx + 1}위 · ${t.team}조</b> <span style="color:var(--sub); font-size:12px;">(빙고 ${t.bingoCount}/25 · ${t.bingoLines}줄)</span></div>
+            <div><b>${t.count}장</b></div>
+          </div>
+        `).join("");
+
+        const userRanks = Object.entries(userMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        $("hqUserRanks").innerHTML = userRanks.length
+          ? userRanks.map(([label, cnt], idx) => `
+              <div class="rank-row">
+                <div><b>${idx + 1}위</b> · ${escapeHtml(label)}</div>
+                <div><b>${cnt}장</b></div>
+              </div>
+            `).join("")
+          : `<div class="empty-state" style="padding:14px;">아직 업로드 기록이 없습니다.</div>`;
+
+        renderHQAwards();
+      } catch (err) {
+        console.error(err);
+        showToast("HQ 데이터를 불러오지 못했습니다.");
+      }
+    }
+
+    $("hqAwardFilterRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      hqAwardFilter = btn.dataset.af;
+      $("hqAwardFilterRow").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+      renderHQAwards();
+    });
+
+    function renderHQAwards() {
+      const pWin = hqAwards.pulitzer;
+      const vWin = hqAwards.variety;
+      $("hqCurrentAwards").innerHTML = `
+        <div class="rank-row">
+          <span>🏆 <b>상신 퓰리쳐상</b></span>
+          <span>${pWin ? `${pWin.team}조 ${escapeHtml(pWin.authorName)}` : "미선정"}</span>
+        </div>
+        <div class="rank-row">
+          <span>😂 <b>예능 사진상</b></span>
+          <span>${vWin ? `${vWin.team}조 ${escapeHtml(vWin.authorName)}` : "미선정"}</span>
+        </div>
+      `;
+
+      const list = hqAllPosts.filter((p) => {
+        if (p.visibility === "private") return false;
+        if (hqAwardFilter === "pulitzer") return p.nomPulitzer;
+        if (hqAwardFilter === "variety") return p.nomVariety;
+        return true;
+      }).slice(0, 30);
+
+      if (list.length === 0) {
+        $("hqAwardCandidates").innerHTML = `<div class="empty-state" style="grid-column:1/-1; padding:16px;">해당 후보 사진이 없습니다.</div>`;
+        return;
+      }
+
+      $("hqAwardCandidates").innerHTML = list.map((p) => `
+        <div class="award-card">
+          <img src="${p.image}" loading="lazy" />
+          <div class="award-info">
+            <div style="font-weight:700; margin-bottom:4px;">${p.team}조 ${escapeHtml(p.authorName)}</div>
+            <div style="color:var(--sub); font-size:11px; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${escapeHtml(p.caption || "코멘트 없음")}
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-outline btn-sm" style="flex:1; font-size:11px; padding:0 4px;" data-pick="pulitzer" data-id="${p.id}">🏆 퓰리쳐</button>
+              <button class="btn btn-outline btn-sm" style="flex:1; font-size:11px; padding:0 4px;" data-pick="variety" data-id="${p.id}">😂 예능상</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    $("hqAwardCandidates").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-pick]");
+      if (!btn) return;
+      const type = btn.dataset.pick;
+      const post = hqAllPosts.find((p) => p.id === btn.dataset.id);
+      if (!post) return;
+
+      hqAwards[type] = { postId: post.id, team: post.team, authorName: post.authorName };
+      try {
+        await setDoc(doc(db, "settings", "awards"), hqAwards, { merge: true });
+        renderHQAwards();
+        showToast(type === "pulitzer" ? "상신 퓰리쳐상이 선정되었습니다!" : "예능 사진상이 선정되었습니다!");
+      } catch (err) { showToast("저장 실패"); }
+    });
+
+    $("hqSaveNoticeBtn").addEventListener("click", async () => {
+      const text = $("hqNoticeInput").value.trim();
+      await setDoc(doc(db, "settings", "liveNotice"), { text, updatedAt: Date.now() });
+      showToast("공지가 반영되었습니다.");
+    });
+
+    $("hqClearNoticeBtn").addEventListener("click", async () => {
+      await setDoc(doc(db, "settings", "liveNotice"), { text: "", updatedAt: Date.now() });
+      $("hqNoticeInput").value = "";
+      showToast("공지가 지워졌습니다.");
+    });
+
+    $("hqWipeUsersBtn").addEventListener("click", async () => {
+      if (!confirm("정말로 그동안 가입했던 모든 사용자(users)를 삭제할까요?")) return;
+      if (!confirm("삭제 후 복구할 수 없습니다. 진행할까요?")) return;
+      const btn = $("hqWipeUsersBtn");
+      btn.disabled = true;
+      btn.textContent = "삭제 중...";
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+        showToast(`기존 가입자 ${snap.size}명이 모두 삭제되었습니다.`);
+        loadHQDashboard();
+      } catch (err) {
+        showToast("삭제 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "기존 가입자(users) 전체 삭제";
+      }
+    });
+
+    $("hqWipePostsBtn").addEventListener("click", async () => {
+      if (!confirm("모든 게시물(posts)과 5×5 빙고 기록을 초기화할까요?")) return;
+      const btn = $("hqWipePostsBtn");
+      btn.disabled = true;
+      btn.textContent = "초기화 중...";
+      try {
+        const [pSnap, bSnap] = await Promise.all([
+          getDocs(collection(db, "posts")),
+          getDocs(collection(db, "bingo"))
+        ]);
+        await Promise.all([
+          ...pSnap.docs.map((d) => deleteDoc(d.ref)),
+          ...bSnap.docs.map((d) => deleteDoc(d.ref)),
+          deleteDoc(doc(db, "settings", "awards"))
+        ]);
+        showToast(`게시물 ${pSnap.size}건과 빙고가 초기화되었습니다.`);
+        loadHQDashboard();
+      } catch (err) {
+        showToast("초기화 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "게시물(posts) & 5×5 빙고 전체 삭제";
+      }
+    });
+
+    // 앱 시작
+    initScreen();
+  </script>
+</body>
+</html>
