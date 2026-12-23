@@ -6,118 +6,82 @@
   <title>상신스타그램</title>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --text: #111827;
-      --sub: #6b7280;
-      --border: #e5e7eb;
-      --accent: #18181b;
-      --accent-soft: #f3f4f6;
-      --danger: #dc2626;
-      --radius: 14px;
+      --bg: #f6f7f9; --surface: #ffffff; --text: #111827; --sub: #6b7280;
+      --border: #e5e7eb; --accent: #18181b; --accent-soft: #f3f4f6;
+      --danger: #dc2626; --radius: 14px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
+      margin: 0; padding-bottom: 84px; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
     }
-
     .global-err {
       background: #fef2f2; border-bottom: 1.5px solid #ef4444; color: #991b1b;
       padding: 10px 14px; font-size: 12px; font-weight: 700; text-align: center;
     }
-
-    /* 상단 헤더 */
     .topbar {
-      position: sticky; top: 0; z-index: 50; height: 54px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 50; height: 54px; padding: 0 14px;
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px;
     }
     .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
     .top-right { display: flex; align-items: center; gap: 6px; }
-    .icon-btn {
-      width: 34px; height: 34px; border-radius: 999px;
-      border: 1px solid var(--border); background: #fff;
-      font-size: 14px; cursor: pointer; display: inline-flex;
-      align-items: center; justify-content: center;
+    .live-pill {
+      height: 30px; padding: 0 9px; border-radius: 999px; cursor: pointer;
+      border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d;
+      font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
     }
     .user-chip {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 600;
-      background: var(--accent-soft); padding: 6px 10px;
-      border-radius: 999px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      background: var(--accent-soft); padding: 6px 10px; border-radius: 999px; cursor: pointer;
     }
     .team-dot {
       display: inline-block; background: var(--accent); color: #fff;
       font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
     }
-
     .container { max-width: 520px; margin: 0 auto; padding: 14px 14px 24px; }
     .hidden { display: none !important; }
-
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
     }
     .card-title {
       font-size: 15px; font-weight: 700; margin: 0 0 10px;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-
-    /* 공지 / 마감 / 시상 배너 */
     .banner {
-      background: var(--accent); color: #fff;
-      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px;
+      background: var(--accent); color: #fff; border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 12px; cursor: pointer;
     }
     .banner-row {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 13px; font-weight: 700; margin-bottom: 8px;
     }
-    .progress-track {
-      width: 100%; height: 6px; background: rgba(255,255,255,0.22);
-      border-radius: 999px; overflow: hidden;
-    }
+    .progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: #fff; border-radius: 999px; transition: width 0.3s ease; }
     .live-notice {
       background: #fefce8; border: 1px solid #fde047; color: #713f12;
-      border-radius: 12px; padding: 10px 12px; font-size: 13px;
-      font-weight: 600; margin-bottom: 12px; line-height: 1.4;
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; line-height: 1.4;
     }
     .lock-banner {
       background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-      border-radius: 12px; padding: 10px 12px; font-size: 13px;
-      font-weight: 700; margin-bottom: 12px; text-align: center;
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; text-align: center;
     }
     .awards-banner {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1.5px solid #f59e0b; border-radius: var(--radius);
-      padding: 13px; margin-bottom: 12px;
+      border: 1.5px solid #f59e0b; border-radius: var(--radius); padding: 13px; margin-bottom: 12px;
     }
     .awards-banner-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .winner-mini {
-      background: #fff; border-radius: 10px; overflow: hidden;
-      border: 1px solid #fde68a; cursor: pointer;
-    }
+    .winner-mini { background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #fde68a; cursor: pointer; }
     .winner-mini img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
     .winner-mini-txt { padding: 7px 8px; font-size: 11px; }
-
-    /* 필 버튼 */
     .pill-row { display: flex; gap: 6px; margin-bottom: 12px; }
     .pill {
-      flex: 1; height: 40px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--sub);
-      border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+      flex: 1; height: 38px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--sub); border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* 피드 카드 */
     .post-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); overflow: hidden; margin-bottom: 14px;
@@ -125,33 +89,23 @@
     .post-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; }
     .post-author { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
     .post-time { font-size: 11px; color: var(--sub); }
-    .post-img {
-      width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
-      background: #eee; display: block; cursor: pointer;
-    }
+    .post-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee; display: block; cursor: pointer; }
     .post-body { padding: 11px 13px 13px; }
     .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-    .tag {
-      font-size: 11px; font-weight: 600; padding: 3px 8px;
-      border-radius: 999px; background: var(--accent-soft); color: var(--text);
-    }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--text); }
     .tag.gold { background: #fef3c7; color: #92400e; }
     .post-caption { font-size: 14px; line-height: 1.45; margin: 0 0 10px; white-space: pre-wrap; word-break: break-word; }
     .post-actions { display: flex; align-items: center; justify-content: space-between; }
     .react-group { display: flex; gap: 8px; }
     .react-btn {
-      height: 34px; padding: 0 11px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface);
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px;
     }
     .react-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* 5x5 빙고 */
     .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .bingo-cell {
-      aspect-ratio: 1 / 1; border-radius: 10px;
-      border: 1.5px dashed #cbd5e1; background: #f8fafc;
+      aspect-ratio: 1 / 1; border-radius: 10px; border: 1.5px dashed #cbd5e1; background: #f8fafc;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 4px; position: relative; overflow: hidden; cursor: pointer;
     }
@@ -161,23 +115,16 @@
     .bingo-label { font-size: 10px; font-weight: 700; line-height: 1.2; color: #334155; word-break: keep-all; }
     .bingo-plus { font-size: 14px; color: #94a3b8; margin-bottom: 2px; }
     .bingo-overlay {
-      position: absolute; inset: auto 0 0 0; background: rgba(0,0,0,0.62);
-      color: #fff; font-size: 9px; font-weight: 600; padding: 2px 3px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      position: absolute; inset: auto 0 0 0; background: rgba(0,0,0,0.62); color: #fff;
+      font-size: 9px; font-weight: 600; padding: 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    /* 1분 컷 */
     .quick-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      margin-bottom: 8px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface);
     }
-
-    /* 버튼 & 입력 */
     .btn {
-      height: 44px; border-radius: 11px; border: none;
-      font-size: 14px; font-weight: 700; cursor: pointer; padding: 0 16px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 44px; border-radius: 11px; border: none; font-size: 14px; font-weight: 700;
+      cursor: pointer; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-primary { background: var(--accent); color: #fff; width: 100%; }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; }
@@ -185,38 +132,27 @@
     .btn-xs { height: 28px; font-size: 11px; padding: 0 8px; border-radius: 7px; width: auto; }
     .btn-danger { background: var(--danger); color: #fff; width: 100%; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
     .input, .select, .textarea {
       width: 100%; border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 12px; font-size: 14px; font-family: inherit;
-      background: #fff; color: var(--text);
+      padding: 11px 12px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text);
     }
     .textarea { min-height: 76px; resize: vertical; }
-    .err-msg {
-      color: var(--danger); font-size: 12px; font-weight: 600;
-      margin: -4px 0 10px; min-height: 16px; line-height: 1.4;
-    }
-
-    /* 업로드 미리보기 */
+    .err-msg { color: var(--danger); font-size: 12px; font-weight: 600; margin: -4px 0 10px; min-height: 16px; line-height: 1.4; }
     .upload-box {
-      width: 100%; aspect-ratio: 4 / 3; border: 2px dashed #cbd5e1; border-radius: 12px;
-      background: #f8fafc; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; cursor: pointer;
-      overflow: hidden; margin-bottom: 12px;
+      width: 100%; aspect-ratio: 4 / 3; border: 2px dashed #cbd5e1; border-radius: 12px; background: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; margin-bottom: 12px;
     }
     .upload-box img { width: 100%; height: 100%; object-fit: cover; }
     .check-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .check-chip {
-      flex: 1; min-width: 130px; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-size: 13px; font-weight: 600;
-      display: flex; align-items: center; gap: 6px; cursor: pointer; background: #fff;
+      flex: 1; min-width: 130px; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; background: #fff;
     }
     .check-chip input { width: 16px; height: 16px; accent-color: var(--accent); }
-
-    /* HQ 통계 & 스위치 */
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-box { background: var(--accent-soft); border-radius: 12px; padding: 12px 8px; text-align: center; }
     .stat-num { font-size: 20px; font-weight: 800; }
     .stat-lbl { font-size: 11px; color: var(--sub); margin-top: 2px; }
@@ -225,24 +161,31 @@
       padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px;
     }
     .rank-row:last-child { border-bottom: none; }
-    .award-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .award-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
-    .award-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; cursor: pointer; }
-    .award-info { padding: 8px; font-size: 12px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .hq-card {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: #fff; display: flex; flex-direction: column;
+    }
+    .hq-thumb-wrap { position: relative; }
+    .hq-thumb-wrap img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; cursor: pointer; }
+    .hq-team-badge {
+      position: absolute; top: 6px; left: 6px; background: rgba(24,24,27,0.85); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+    }
+    .hq-card-info { padding: 8px; font-size: 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .hq-meta-line { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hq-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 4px; }
     .toggle-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
     }
     .toggle-row:last-child { border-bottom: none; }
-    .user-list-scroll { max-height: 260px; overflow-y: auto; }
-
-    /* 하단 내비게이션 */
+    .user-list-scroll { max-height: 240px; overflow-y: auto; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 66px;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; align-items: center;
-      z-index: 60; padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .nav-btn {
       flex: 1; height: 100%; border: none; background: transparent; color: var(--sub);
@@ -251,62 +194,45 @@
     }
     .nav-btn .ico { font-size: 20px; line-height: 1; }
     .nav-btn.active { color: var(--accent); font-weight: 800; }
-
-    /* 로그인 & 모달 */
     .auth-wrap { max-width: 420px; margin: 32px auto; padding: 0 16px; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 100;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .modal-box {
-      background: #fff; border-radius: 16px; width: 100%; max-width: 440px;
-      max-height: 88vh; overflow-y: auto; padding: 16px;
-    }
+    .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; padding: 16px; }
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
       background: rgba(17,24,39,0.92); color: #fff; padding: 10px 16px;
-      border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200;
-      max-width: 90vw; text-align: center;
+      border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; max-width: 90vw; text-align: center;
     }
-    .empty-state { text-align: center; padding: 36px 16px; color: var(--sub); font-size: 13px; }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--sub); font-size: 13px; }
   </style>
 </head>
 <body>
 
   <div id="globalErr" class="global-err hidden"></div>
 
-  <!-- 1. 인증 화면 (기본 표시: 흰 화면 방지) -->
+  <!-- 1. 인증 화면 -->
   <div id="authScreen" class="auth-wrap">
     <div class="card" style="padding: 22px;">
       <div style="text-align:center; margin-bottom:18px;">
         <div style="font-size:24px; font-weight:900; letter-spacing:-0.6px;">상신스타그램</div>
         <div style="font-size:13px; color:var(--sub); margin-top:4px;">에버랜드 5×5 조별 빙고 & 현장 기록</div>
       </div>
-
       <div class="pill-row" id="authModeRow">
         <button type="button" class="pill active" data-mode="login">로그인</button>
         <button type="button" class="pill" data-mode="signup">회원가입</button>
         <button type="button" class="pill" data-mode="hq">🔐 HQ</button>
       </div>
 
-      <!-- 로그인 -->
       <div id="loginForm">
-        <div class="field">
-          <label>이름</label>
-          <input id="loginName" class="input" type="text" placeholder="가입한 이름 입력" maxlength="15" />
-        </div>
-        <div class="field">
-          <label>비밀번호</label>
-          <input id="loginPw" class="input" type="password" placeholder="비밀번호 입력" maxlength="20" />
-        </div>
+        <div class="field"><label>이름</label><input id="loginName" class="input" type="text" placeholder="가입한 이름 입력" maxlength="15" /></div>
+        <div class="field"><label>비밀번호</label><input id="loginPw" class="input" type="password" placeholder="비밀번호 입력" maxlength="20" /></div>
         <div id="loginErr" class="err-msg"></div>
         <button type="button" id="loginSubmitBtn" class="btn btn-primary">로그인</button>
-        <div style="font-size:11px; color:var(--sub); text-align:center; margin-top:10px;">
-          처음 오셨나요? 상단 <b>회원가입</b> 탭에서 소속 조를 선택해 가입해주세요.
-        </div>
+        <div style="font-size:11px; color:var(--sub); text-align:center; margin-top:10px;">처음 오셨나요? 상단 <b>회원가입</b> 탭에서 소속 조를 선택해 가입해주세요.</div>
       </div>
 
-      <!-- 회원가입 -->
       <div id="signupForm" class="hidden">
         <div class="field">
           <label>소속 조 선택</label>
@@ -317,28 +243,15 @@
             <button type="button" class="pill" data-team="D">D조</button>
           </div>
         </div>
-        <div class="field">
-          <label>이름 (중복 가입 불가)</label>
-          <input id="signupName" class="input" type="text" placeholder="예: 김상신 (동명이인은 뒤에 숫자)" maxlength="15" />
-        </div>
-        <div class="field">
-          <label>비밀번호 (행사 전용)</label>
-          <input id="signupPw" class="input" type="password" placeholder="예: 1234 (평소 쓰는 비번 금지)" maxlength="20" />
-        </div>
-        <div class="field">
-          <label>비밀번호 확인</label>
-          <input id="signupPw2" class="input" type="password" placeholder="비밀번호 한 번 더 입력" maxlength="20" />
-        </div>
+        <div class="field"><label>이름 (중복 가입 불가)</label><input id="signupName" class="input" type="text" placeholder="예: 김상신 (동명이인은 뒤에 숫자)" maxlength="15" /></div>
+        <div class="field"><label>비밀번호 (행사 전용)</label><input id="signupPw" class="input" type="password" placeholder="예: 1234 (평소 쓰는 비번 금지)" maxlength="20" /></div>
+        <div class="field"><label>비밀번호 확인</label><input id="signupPw2" class="input" type="password" placeholder="비밀번호 한 번 더 입력" maxlength="20" /></div>
         <div id="signupErr" class="err-msg"></div>
         <button type="button" id="signupSubmitBtn" class="btn btn-primary">회원가입 완료</button>
       </div>
 
-      <!-- HQ 운영진 로그인 -->
       <div id="hqAuthForm" class="hidden">
-        <div class="field">
-          <label>HQ 운영진 비밀번호</label>
-          <input id="hqLoginPw" class="input" type="password" placeholder="운영진 비밀번호 입력" maxlength="20" />
-        </div>
+        <div class="field"><label>HQ 운영진 비밀번호</label><input id="hqLoginPw" class="input" type="password" placeholder="운영진 비밀번호 입력" maxlength="20" /></div>
         <div id="hqErr" class="err-msg"></div>
         <button type="button" id="hqLoginBtn" class="btn btn-primary">HQ 대시보드 입장</button>
       </div>
@@ -350,7 +263,7 @@
     <header class="topbar">
       <div class="logo">상신스타그램</div>
       <div class="top-right">
-        <button type="button" class="icon-btn" id="refreshAllBtn" title="새로고침">🔄</button>
+        <button type="button" class="live-pill" id="liveReconnectBtn">🟢 실시간</button>
         <div class="user-chip" id="topUserChip">
           <span class="team-dot" id="topTeamBadge">A조</span>
           <span id="topUserName">이름</span>
@@ -359,63 +272,40 @@
     </header>
 
     <main class="container">
-      <!-- 피드 탭 -->
       <section id="tabFeed">
         <div id="uploadLockBanner" class="lock-banner hidden">📸 사진 제출이 마감되었습니다 (시상 집계 중)</div>
         <div id="liveNoticeBox" class="live-notice hidden"></div>
         <div id="publicAwardsBox" class="awards-banner hidden"></div>
-
-        <div class="banner" id="feedBingoBanner" style="cursor:pointer;">
-          <div class="banner-row">
-            <span id="bannerTitle">A조 5×5 빙고 0/25 달성 (0%)</span>
-            <span id="bannerLines">빙고 0줄 완성!</span>
-          </div>
-          <div class="progress-track">
-            <div id="bannerBar" class="progress-fill" style="width:0%;"></div>
-          </div>
+        <div class="banner" id="feedBingoBanner">
+          <div class="banner-row"><span id="bannerTitle">A조 5×5 빙고 0/25 달성 (0%)</span><span id="bannerLines">빙고 0줄 완성!</span></div>
+          <div class="progress-track"><div id="bannerBar" class="progress-fill" style="width:0%;"></div></div>
         </div>
-
         <div class="pill-row" id="feedFilterRow">
           <button type="button" class="pill active" data-filter="public">전체 공개</button>
           <button type="button" class="pill" data-filter="team" id="filterTeamBtn">우리 조</button>
           <button type="button" class="pill" data-filter="private">나만 보기</button>
         </div>
-
         <div id="feedList"></div>
-
-        <button type="button" id="loadMoreBtn" class="btn btn-outline hidden" style="margin-top:6px;">
-          더 보기 (15장씩 불러오기)
-        </button>
+        <button type="button" id="loadMoreBtn" class="btn btn-outline hidden" style="margin-top:6px;">이전 사진 더 보기 (15장씩)</button>
       </section>
 
-      <!-- 미션 탭 -->
       <section id="tabMission" class="hidden">
         <div class="pill-row" id="missionSubTabs">
           <button type="button" class="pill active" data-sub="bingo">🎯 5×5 조별 빙고</button>
           <button type="button" class="pill" data-sub="quick">⚡ 1분 컷</button>
         </div>
-
         <div id="subBingo" class="card">
-          <div class="card-title">
-            <span id="bingoHeaderTitle">A조 5×5 에버랜드 빙고</span>
-            <span id="bingoHeaderStat" style="font-size:12px; color:var(--sub);">0/25 칸 · 0줄 완성</span>
-          </div>
-          <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
-            조원들이 각자 편한 칸을 채우면 우리 조 빙고가 함께 완성됩니다. 빈 칸을 눌러 바로 올려보세요!
-          </div>
+          <div class="card-title"><span id="bingoHeaderTitle">A조 5×5 에버랜드 빙고</span><span id="bingoHeaderStat" style="font-size:12px; color:var(--sub);">0/25 칸 · 0줄 완성</span></div>
+          <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">조원들이 편한 칸을 채우면 우리 조 빙고가 실시간으로 완성됩니다. 빈 칸을 눌러 바로 올려보세요!</div>
           <div id="bingoGrid" class="bingo-grid"></div>
         </div>
-
         <div id="subQuick" class="card hidden">
           <div class="card-title">⚡ 줄 서거나 쉴 때 1분 컷</div>
-          <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
-            강제 미션이 아닙니다. 줄 서거나 쉴 때 가볍게 한 장 남겨보세요.
-          </div>
+          <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">강제 미션이 아닙니다. 기다리다 심심할 때 가볍게 한 장 남겨보세요.</div>
           <div id="quickMissionList"></div>
         </div>
       </section>
 
-      <!-- 올리기 탭 -->
       <section id="tabUpload" class="hidden">
         <div id="uploadTabLockNotice" class="lock-banner hidden">📸 현재 HQ에서 사진 제출을 마감했습니다.</div>
         <div class="card">
@@ -426,7 +316,6 @@
             <div style="font-size:13px; font-weight:700; margin-top:6px;">사진 찍기 또는 앨범에서 선택</div>
             <div style="font-size:11px; color:var(--sub); margin-top:3px;">업로드 시 자동으로 가볍게 압축됩니다</div>
           </div>
-
           <div class="field">
             <label>공개 범위</label>
             <div class="pill-row" id="visSelectRow">
@@ -435,12 +324,7 @@
               <button type="button" class="pill" data-vis="private">나만 보기</button>
             </div>
           </div>
-
-          <div class="field">
-            <label>미션 / 5×5 빙고 칸 연결 (선택)</label>
-            <select id="missionSelect" class="select"></select>
-          </div>
-
+          <div class="field"><label>미션 / 5×5 빙고 칸 연결 (선택)</label><select id="missionSelect" class="select"></select></div>
           <div class="field">
             <label>특별 시상 후보 등록 (중복 선택 가능)</label>
             <div class="check-row">
@@ -448,27 +332,16 @@
               <label class="check-chip"><input type="checkbox" id="chkVariety" /><span>😂 예능 사진상</span></label>
             </div>
           </div>
-
-          <div class="field">
-            <label>한 줄 코멘트 (선택)</label>
-            <textarea id="captionInput" class="textarea" placeholder="지금 상황이나 웃긴 한 마디를 남겨보세요!"></textarea>
-          </div>
-
+          <div class="field"><label>한 줄 코멘트 (선택)</label><textarea id="captionInput" class="textarea" placeholder="지금 상황이나 웃긴 한 마디를 남겨보세요!"></textarea></div>
           <button type="button" id="submitPostBtn" class="btn btn-primary">게시물 올리기</button>
         </div>
       </section>
 
-      <!-- 마이 탭 -->
       <section id="tabMy" class="hidden">
         <div class="card">
-          <div class="card-title">
-            <span>내 계정</span>
-            <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">로그아웃</button>
-          </div>
+          <div class="card-title"><span>내 계정</span><button type="button" id="logoutBtn" class="btn btn-outline btn-sm">로그아웃</button></div>
           <div id="myProfileInfo" style="font-size:13px; color:var(--sub); margin-bottom:8px;"></div>
-          <div style="font-size:12px; color:var(--sub);">
-            조 변경이나 비밀번호 분실 시 HQ 운영진에게 말씀해주세요.
-          </div>
+          <div style="font-size:12px; color:var(--sub);">조 변경이나 비밀번호 분실 시 HQ 운영진에게 말씀해주세요.</div>
         </div>
       </section>
     </main>
@@ -481,117 +354,114 @@
     </nav>
   </div>
 
-  <!-- 3. HQ 운영진 대시보드 -->
+  <!-- 3. HQ 운영진 대시보드 (2페이지 분리: 전체 사진 / 통계·랭킹) -->
   <div id="hqScreen" class="hidden">
     <header class="topbar">
-      <div class="logo">🛡️ 상신 HQ 대시보드</div>
+      <div class="logo">🛡️ 상신 HQ</div>
       <div class="top-right">
-        <button type="button" id="hqRefreshBtn" class="btn btn-outline btn-sm">새로고침</button>
+        <button type="button" id="hqReconnectBtn" class="live-pill">🟢 실시간</button>
         <button type="button" id="hqLogoutBtn" class="btn btn-outline btn-sm">로그아웃</button>
       </div>
     </header>
 
     <main class="container">
-      <!-- 현황 요약 -->
-      <div class="card">
-        <div class="card-title"><span>📊 HQ 종합 현황</span></div>
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-num" id="hqTotalPosts">0장</div><div class="stat-lbl">전체 업로드</div></div>
-          <div class="stat-box"><div class="stat-num" id="hqTotalUsers">0명</div><div class="stat-lbl">가입 인원</div></div>
-          <div class="stat-box"><div class="stat-num" id="hqTopTeam">-</div><div class="stat-lbl">최다 업로드 조</div></div>
-        </div>
+      <!-- HQ 2탭 전환 바 -->
+      <div class="pill-row" id="hqMainTabs">
+        <button type="button" class="pill active" data-hqtab="photos">🖼️ 전체 사진</button>
+        <button type="button" class="pill" data-hqtab="stats">📊 통계·랭킹</button>
       </div>
 
-      <!-- 현장 진행 제어 -->
-      <div class="card">
-        <div class="card-title">🎛️ 현장 진행 제어</div>
-        <div class="toggle-row">
-          <div>
-            <div style="font-size:13px; font-weight:700;">사진 업로드 마감</div>
-            <div style="font-size:11px; color:var(--sub);">시상 집계 시작 시 켜두면 추가 제출이 차단됩니다.</div>
+      <!-- HQ 페이지 1: 전체 사진 -->
+      <section id="hqTabPhotos">
+        <div class="pill-row" id="hqTeamFilterRow" style="margin-bottom:10px;">
+          <button type="button" class="pill active" data-tf="ALL">전체</button>
+          <button type="button" class="pill" data-tf="A">A조</button>
+          <button type="button" class="pill" data-tf="B">B조</button>
+          <button type="button" class="pill" data-tf="C">C조</button>
+          <button type="button" class="pill" data-tf="D">D조</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <span id="hqPhotoCountLabel" style="font-size:13px; font-weight:700; color:var(--sub);">총 0장</span>
+          <button type="button" id="hqZipDownloadBtn" class="btn btn-primary btn-sm">📦 사진 ZIP 다운로드</button>
+        </div>
+
+        <div id="hqPhotoGallery" class="photo-grid"></div>
+      </section>
+
+      <!-- HQ 페이지 2: 통계·랭킹 & 운영 제어 -->
+      <section id="hqTabStats" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>📊 HQ 종합 현황</span></div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-num" id="hqTotalPosts">0장</div><div class="stat-lbl">전체 업로드</div></div>
+            <div class="stat-box"><div class="stat-num" id="hqTotalUsers">0명</div><div class="stat-lbl">가입 인원</div></div>
+            <div class="stat-box"><div class="stat-num" id="hqTopTeam">-</div><div class="stat-lbl">최다 업로드 조</div></div>
           </div>
-          <button type="button" id="hqToggleLockBtn" class="btn btn-outline btn-sm">진행 중</button>
         </div>
-        <div class="toggle-row">
-          <div>
-            <div style="font-size:13px; font-weight:700;">특별 시상 결과 피드 공개</div>
-            <div style="font-size:11px; color:var(--sub);">켜면 모든 참가자 피드 상단에 수상작이 표시됩니다.</div>
+
+        <div class="card">
+          <div class="card-title">🏅 조별 업로드 & 5×5 빙고 현황</div>
+          <div id="hqTeamRanks"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👑 개인 최다 업로드 랭킹 (TOP 10)</div>
+          <div id="hqUserRanks"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🎛️ 현장 진행 제어</div>
+          <div class="toggle-row">
+            <div><div style="font-size:13px; font-weight:700;">사진 업로드 마감</div><div style="font-size:11px; color:var(--sub);">켜면 추가 사진 제출이 차단됩니다.</div></div>
+            <button type="button" id="hqToggleLockBtn" class="btn btn-outline btn-sm">진행 중</button>
           </div>
-          <button type="button" id="hqTogglePublishBtn" class="btn btn-outline btn-sm">비공개</button>
+          <div class="toggle-row">
+            <div><div style="font-size:13px; font-weight:700;">특별 시상 결과 피드 공개</div><div style="font-size:11px; color:var(--sub);">켜면 모든 참가자 피드 상단에 수상작이 표시됩니다.</div></div>
+            <button type="button" id="hqTogglePublishBtn" class="btn btn-outline btn-sm">비공개</button>
+          </div>
         </div>
-      </div>
 
-      <!-- 조별 랭킹 -->
-      <div class="card">
-        <div class="card-title">🏅 조별 업로드 & 5×5 빙고 현황</div>
-        <div id="hqTeamRanks"></div>
-      </div>
+        <div class="card">
+          <div class="card-title">📢 실시간 공지 / 틈새 미션 등록</div>
+          <div class="field"><input id="hqNoticeInput" class="input" type="text" placeholder="예: 16:30까지 사진 업로드 마감합니다!" /></div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="hqSaveNoticeBtn" class="btn btn-primary" style="flex:1;">공지 반영</button>
+            <button type="button" id="hqClearNoticeBtn" class="btn btn-outline" style="width:90px;">지우기</button>
+          </div>
+        </div>
 
-      <!-- 개인 랭킹 -->
-      <div class="card">
-        <div class="card-title">👑 개인 최다 업로드 랭킹 (TOP 10)</div>
-        <div id="hqUserRanks"></div>
-      </div>
+        <div class="card">
+          <div class="card-title">🏆 특별 시상 (운영진 픽)</div>
+          <div id="hqCurrentAwards" style="margin-bottom:12px;"></div>
+          <div class="pill-row" id="hqAwardFilterRow">
+            <button type="button" class="pill active" data-af="pulitzer">퓰리쳐상 후보</button>
+            <button type="button" class="pill" data-af="variety">예능상 후보</button>
+            <button type="button" class="pill" data-af="all">전체 공개 사진</button>
+          </div>
+          <div id="hqAwardCandidates" class="photo-grid"></div>
+        </div>
 
-      <!-- 특별 시상 -->
-      <div class="card">
-        <div class="card-title">🏆 특별 시상 (운영진 픽)</div>
-        <div id="hqCurrentAwards" style="margin-bottom:12px;"></div>
-        <div class="pill-row" id="hqAwardFilterRow">
-          <button type="button" class="pill active" data-af="pulitzer">퓰리쳐상 후보</button>
-          <button type="button" class="pill" data-af="variety">예능상 후보</button>
-          <button type="button" class="pill" data-af="all">전체 공개 사진</button>
+        <div class="card">
+          <div class="card-title"><span>👥 참가자 명단 관리</span><span id="hqUserListCount" style="font-size:12px; color:var(--sub);">0명</span></div>
+          <div id="hqUserList" class="user-list-scroll"></div>
         </div>
-        <div id="hqAwardCandidates" class="award-grid"></div>
-      </div>
 
-      <!-- 실시간 공지 -->
-      <div class="card">
-        <div class="card-title">📢 실시간 공지 / 틈새 미션 등록</div>
-        <div class="field">
-          <input id="hqNoticeInput" class="input" type="text" placeholder="예: 16:30까지 사진 업로드 마감합니다!" />
+        <div class="card" style="border-color:#fecaca;">
+          <div class="card-title" style="color:var(--danger);">⚠️ 행사 전 데이터 초기화</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" id="hqWipeUsersBtn" class="btn btn-danger">기존 가입자(users) 전체 삭제</button>
+            <button type="button" id="hqWipePostsBtn" class="btn btn-outline" style="color:var(--danger); border-color:#fca5a5;">게시물(posts) & 5×5 빙고 전체 삭제</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" id="hqSaveNoticeBtn" class="btn btn-primary" style="flex:1;">공지 반영</button>
-          <button type="button" id="hqClearNoticeBtn" class="btn btn-outline" style="width:90px;">지우기</button>
-        </div>
-      </div>
-
-      <!-- 참가자 명단 관리 -->
-      <div class="card">
-        <div class="card-title">
-          <span>👥 참가자 명단 관리</span>
-          <span id="hqUserListCount" style="font-size:12px; color:var(--sub);">0명</span>
-        </div>
-        <div style="font-size:11px; color:var(--sub); margin-bottom:8px;">
-          학생이 조를 잘못 가입했거나 비밀번호를 잊었을 때 확인하거나 개별 삭제할 수 있습니다.
-        </div>
-        <div id="hqUserList" class="user-list-scroll"></div>
-      </div>
-
-      <!-- 데이터 초기화 -->
-      <div class="card" style="border-color:#fecaca;">
-        <div class="card-title" style="color:var(--danger);">⚠️ 행사 전 데이터 초기화</div>
-        <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">
-          행사 시작 전 테스트 데이터를 비울 때만 사용하세요. 삭제 후 복구할 수 없습니다.
-        </div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" id="hqWipeUsersBtn" class="btn btn-danger">기존 가입자(users) 전체 삭제</button>
-          <button type="button" id="hqWipePostsBtn" class="btn btn-outline" style="color:var(--danger); border-color:#fca5a5;">
-            게시물(posts) & 5×5 빙고 전체 삭제
-          </button>
-        </div>
-      </div>
+      </section>
     </main>
   </div>
 
-  <!-- 사진 크게 보기 / 빙고 미리보기 모달 -->
+  <!-- 사진 크게 보기 모달 -->
   <div id="previewModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="card-title">
-        <span id="previewTitle">사진 보기</span>
-        <button type="button" id="closePreviewBtn" class="btn btn-outline btn-sm">닫기</button>
-      </div>
+      <div class="card-title"><span id="previewTitle">사진 보기</span><button type="button" id="closePreviewBtn" class="btn btn-outline btn-sm">닫기</button></div>
       <img id="previewImg" style="width:100%; border-radius:10px; margin-bottom:8px;" />
       <div id="previewMeta" style="font-size:13px; color:var(--sub); margin-bottom:10px; white-space:pre-wrap;"></div>
       <button type="button" id="replaceBingoBtn" class="btn btn-outline hidden">이 칸 새 사진으로 업데이트</button>
@@ -600,17 +470,15 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Firebase Compat SDK -->
+  <!-- Firebase & JSZip -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <script>
     window.onerror = function (msg, src, line) {
       var el = document.getElementById("globalErr");
-      if (el) {
-        el.textContent = "오류 (" + line + "줄): " + msg;
-        el.classList.remove("hidden");
-      }
+      if (el) { el.textContent = "오류 (" + line + "줄): " + msg; el.classList.remove("hidden"); }
     };
 
     (function () {
@@ -623,12 +491,8 @@
         appId: "1:384795604656:web:dc691d16fd441399a82d75"
       };
 
-      var HQ_PASSWORD = "0000";
-      var TEAMS = ["A", "B", "C", "D"];
-      var PAGE_SIZE = 15;
-      var USER_STORE_KEY = "ss_live_user_v2";
-      var HQ_STORE_KEY = "ss_live_hq_v2";
-
+      var HQ_PASSWORD = "0000", TEAMS = ["A", "B", "C", "D"], PAGE_SIZE = 15;
+      var USER_STORE_KEY = "ss_live_user_v2", HQ_STORE_KEY = "ss_live_hq_v2";
       var BINGO_ITEMS = [
         "잠자는 동물", "노란색 풍경", "대기줄 표지판", "머리띠 인증", "빨간 간판",
         "내린 후 표정", "특이한 벤치", "회전목마", "간식 명당", "에버랜드 로고",
@@ -636,14 +500,12 @@
         "물 마시는 동물", "가장 긴 줄", "꽃·나무 풍경", "트램·퍼레이드", "기념품 소품",
         "초록색 포인트", "휴식 중 조원", "분수대·광장", "풍선·캐릭터", "우리 조 단체샷"
       ];
-
       var QUICK_MISSIONS = [
         { id: "quick_line", title: "대기줄 킬링타임 1컷", desc: "줄 서다 보이는 특이한 표지판이나 풍경 찍기" },
         { id: "quick_after", title: "탑승 직후 표정 컷", desc: "놀이기구 내리자마자 넋 나간 표정 남기기" },
         { id: "quick_rest", title: "꿀 휴식 명당 리뷰", desc: "덜 붐비는 벤치·그늘·간식 스팟 추천하기" },
         { id: "quick_color", title: "오늘의 색깔 찾기", desc: "주변에서 가장 눈에 띄는 원색 포인트 1컷" }
       ];
-
       var BINGO_LINES = [
         [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
         [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
@@ -651,321 +513,192 @@
       ];
 
       function $(id) { return document.getElementById(id); }
-
-      function sGet(key, fallback) {
-        try {
-          var v = window.localStorage.getItem(key);
-          return v !== null ? JSON.parse(v) : fallback;
-        } catch (e) { return fallback; }
+      function sGet(k, fb) { try { var v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+      function sSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function sDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+      function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+      function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+      function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+      function showOnly(id) { ["authScreen", "appScreen", "hqScreen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); }
+      function withTimeout(p, ms) {
+        return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("서버 응답 시간 초과")); }, ms || 10000); })]);
       }
-      function sSet(key, val) { try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
-      function sDel(key) { try { window.localStorage.removeItem(key); } catch (e) {} }
-      function ssGet(key) { try { return window.sessionStorage.getItem(key); } catch (e) { return null; } }
-      function ssSet(key, val) { try { window.sessionStorage.setItem(key, val); } catch (e) {} }
-      function ssDel(key) { try { window.sessionStorage.removeItem(key); } catch (e) {} }
-
-      function showOnly(screenId) {
-        ["authScreen", "appScreen", "hqScreen"].forEach(function (id) {
-          $(id).classList.toggle("hidden", id !== screenId);
-        });
-      }
-
-      function withTimeout(promise, ms) {
-        return Promise.race([
-          promise,
-          new Promise(function (_, reject) {
-            setTimeout(function () {
-              reject(new Error("서버 응답 시간이 초과되었습니다. 인터넷 연결 또는 Firebase 설정을 확인해주세요."));
-            }, ms || 10000);
-          })
-        ]);
-      }
-
       function formatDbError(err) {
-        if (!err) return "알 수 없는 오류가 발생했습니다.";
-        if (err.code === "permission-denied") return "DB 접근 권한이 차단되어 있습니다. (Firebase 콘솔 Firestore 규칙을 확인해주세요)";
-        if (err.code === "unavailable") return "서버에 연결할 수 없습니다. 인터넷 연결을 확인해주세요.";
-        return err.message || "서버 연결 오류가 발생했습니다.";
+        if (!err) return "오류가 발생했습니다.";
+        if (err.code === "permission-denied") return "DB 접근 권한이 차단되어 있습니다.";
+        return err.message || "서버 연결 오류";
       }
 
-      // Firebase 초기화 (Safari 장기 폴링 호환 설정 포함)
-      var fs = null;
-      var configReady = false;
+      var fs = null, configReady = false;
       if (typeof window.firebase !== "undefined") {
         try {
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           fs = firebase.firestore();
-          try {
-            fs.settings({ experimentalAutoDetectLongPolling: true, merge: true });
-          } catch (optErr) {}
+          try { fs.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
           configReady = true;
         } catch (e) {
-          console.error(e);
-          var g = $("globalErr");
-          g.textContent = "Firebase 초기화 오류: " + e.message;
-          g.classList.remove("hidden");
+          $("globalErr").textContent = "Firebase 초기화 오류: " + e.message;
+          $("globalErr").classList.remove("hidden");
         }
-      } else {
-        var g2 = $("globalErr");
-        g2.textContent = "Firebase 스크립트를 불러오지 못했습니다. 인터넷 연결 확인 후 새로고침해주세요.";
-        g2.classList.remove("hidden");
       }
 
-      // 상태 관리
+      var activeUnsubs = [];
+      function clearListeners() {
+        activeUnsubs.forEach(function (u) { try { if (typeof u === "function") u(); } catch (e) {} });
+        activeUnsubs = [];
+      }
+
       var currentUser = sGet(USER_STORE_KEY, null);
       var isHQMode = ssGet(HQ_STORE_KEY) === "1";
-      var selectedTeamForSignup = "A";
-      var currentFeedFilter = "public";
-      var loadedPosts = [];
-      var lastVisibleDoc = null;
-      var hasMorePosts = true;
-      var teamBingoCells = {};
-      var uploadPhotoData = null;
-      var uploadVisibility = "public";
-      var eventState = { uploadLocked: false };
-      var hqAllPosts = [];
-      var hqUsers = [];
+      var selectedTeamForSignup = "A", currentFeedFilter = "public";
+      var livePosts = [], olderPosts = [], lastLiveDoc = null, lastOlderDoc = null, hasMorePosts = false;
+      var teamBingoCells = {}, uploadPhotoData = null, uploadVisibility = "public";
+      var eventState = { uploadLocked: false }, awardPostCache = {};
+      var hqAllPosts = [], hqUsers = [], hqTeamBingos = { A: {}, B: {}, C: {}, D: {} };
       var hqAwards = { pulitzer: null, variety: null, published: false };
-      var hqAwardFilter = "pulitzer";
-      var previewCellIndex = null;
+      var hqAwardFilter = "pulitzer", hqTeamFilter = "ALL", previewCellIndex = null;
 
-      function showToast(msg) {
-        var t = $("toast");
-        t.textContent = msg;
-        t.classList.remove("hidden");
-        clearTimeout(t._timer);
-        t._timer = setTimeout(function () { t.classList.add("hidden"); }, 2500);
+      function getAllFeedPosts() {
+        var seen = {}, res = [];
+        livePosts.concat(olderPosts).forEach(function (p) { if (!seen[p.id]) { seen[p.id] = true; res.push(p); } });
+        return res;
       }
-
-      function escapeHtml(str) {
-        return String(str || "").replace(/[&<>"']/g, function (m) {
+      function showToast(msg) {
+        var t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+        clearTimeout(t._timer); t._timer = setTimeout(function () { t.classList.add("hidden"); }, 2400);
+      }
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, function (m) {
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
         });
       }
-
       function timeAgo(ts) {
         if (!ts) return "";
-        var diff = Math.floor((Date.now() - ts) / 1000);
-        if (diff < 60) return "방금 전";
-        if (diff < 3600) return Math.floor(diff / 60) + "분 전";
-        if (diff < 86400) return Math.floor(diff / 3600) + "시간 전";
-        var d = new Date(ts);
-        return (d.getMonth() + 1) + "/" + d.getDate();
+        var d = Math.floor((Date.now() - ts) / 1000);
+        if (d < 60) return "방금 전";
+        if (d < 3600) return Math.floor(d / 60) + "분 전";
+        if (d < 86400) return Math.floor(d / 3600) + "시간 전";
+        var dt = new Date(ts); return (dt.getMonth() + 1) + "/" + dt.getDate();
       }
-
+      function visLabel(v) {
+        if (v === "team") return "👥 우리조만";
+        if (v === "private") return "🔒 나만보기";
+        return "🌐 전체공개";
+      }
       function calcBingoStats(cells) {
         cells = cells || {};
-        var filledSet = new Set(Object.keys(cells).filter(function (k) {
-          return cells[k] && cells[k].thumb;
-        }).map(Number));
-        var lineCount = 0;
-        var inLineCells = new Set();
+        var filled = new Set(Object.keys(cells).filter(function (k) { return cells[k] && cells[k].thumb; }).map(Number));
+        var lines = 0, inLine = new Set();
         BINGO_LINES.forEach(function (line) {
-          if (line.every(function (idx) { return filledSet.has(idx); })) {
-            lineCount++;
-            line.forEach(function (idx) { inLineCells.add(idx); });
+          if (line.every(function (i) { return filled.has(i); })) {
+            lines++; line.forEach(function (i) { inLine.add(i); });
           }
         });
-        return { count: filledSet.size, lines: lineCount, inLineCells: inLineCells };
+        return { count: filled.size, lines: lines, inLineCells: inLine };
       }
-
       function compressImage(file) {
         return new Promise(function (resolve, reject) {
-          var reader = new FileReader();
-          reader.onload = function (e) {
+          var r = new FileReader();
+          r.onload = function (e) {
             var img = new Image();
             img.onload = function () {
-              function make(maxDim, quality) {
+              function make(maxDim, q) {
                 var w = img.width, h = img.height;
                 if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
                 else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-                var canvas = document.createElement("canvas");
-                canvas.width = w; canvas.height = h;
-                canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-                return canvas.toDataURL("image/jpeg", quality);
+                var c = document.createElement("canvas"); c.width = w; c.height = h;
+                c.getContext("2d").drawImage(img, 0, 0, w, h);
+                return c.toDataURL("image/jpeg", q);
               }
               resolve({ full: make(900, 0.65), thumb: make(180, 0.55) });
             };
-            img.onerror = reject;
-            img.src = e.target.result;
+            img.onerror = reject; img.src = e.target.result;
           };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
+          r.onerror = reject; r.readAsDataURL(file);
         });
       }
-
-      function clearAuthErrors() {
-        $("loginErr").textContent = "";
-        $("signupErr").textContent = "";
-        $("hqErr").textContent = "";
-      }
-
-      function ensureServer(errEl) {
-        if (!configReady || !fs) {
-          if (errEl) errEl.textContent = "서버에 연결되지 않았습니다. 새로고침 후 다시 시도해주세요.";
-          showToast("서버 연결을 확인해주세요.");
-          return false;
-        }
-        return true;
-      }
-
-      function openImageModal(title, src, metaText, bingoIdx) {
+      function openImageModal(title, src, meta, bingoIdx) {
         previewCellIndex = bingoIdx !== undefined ? bingoIdx : null;
         $("previewTitle").textContent = title;
         $("previewImg").src = src;
-        $("previewMeta").textContent = metaText || "";
+        $("previewMeta").textContent = meta || "";
         $("replaceBingoBtn").classList.toggle("hidden", previewCellIndex === null || eventState.uploadLocked);
         $("previewModal").classList.remove("hidden");
       }
-
       $("closePreviewBtn").addEventListener("click", function () { $("previewModal").classList.add("hidden"); });
-      $("previewModal").addEventListener("click", function (e) {
-        if (e.target === $("previewModal")) $("previewModal").classList.add("hidden");
-      });
+      $("previewModal").addEventListener("click", function (e) { if (e.target === $("previewModal")) $("previewModal").classList.add("hidden"); });
       $("replaceBingoBtn").addEventListener("click", function () {
         $("previewModal").classList.add("hidden");
         $("missionSelect").value = "bingo:" + previewCellIndex;
         switchTab("tabUpload");
       });
 
-      // =========================================================
-      // 인증 모드 전환 (로그인 / 회원가입 / HQ)
-      // =========================================================
+      // 인증
+      function clearAuthErrors() { $("loginErr").textContent = ""; $("signupErr").textContent = ""; $("hqErr").textContent = ""; }
       $("authModeRow").addEventListener("click", function (e) {
-        var btn = e.target.closest(".pill");
-        if (!btn) return;
+        var btn = e.target.closest(".pill"); if (!btn) return;
         clearAuthErrors();
-        var mode = btn.dataset.mode;
-        $("authModeRow").querySelectorAll(".pill").forEach(function (b) {
-          b.classList.toggle("active", b.dataset.mode === mode);
-        });
-        $("loginForm").classList.toggle("hidden", mode !== "login");
-        $("signupForm").classList.toggle("hidden", mode !== "signup");
-        $("hqAuthForm").classList.toggle("hidden", mode !== "hq");
+        var m = btn.dataset.mode;
+        $("authModeRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b.dataset.mode === m); });
+        $("loginForm").classList.toggle("hidden", m !== "login");
+        $("signupForm").classList.toggle("hidden", m !== "signup");
+        $("hqAuthForm").classList.toggle("hidden", m !== "hq");
       });
-
       $("teamSelectRow").addEventListener("click", function (e) {
-        var btn = e.target.closest(".pill");
-        if (!btn) return;
+        var btn = e.target.closest(".pill"); if (!btn) return;
         selectedTeamForSignup = btn.dataset.team;
-        $("teamSelectRow").querySelectorAll(".pill").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
-        });
+        $("teamSelectRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
       });
 
-      // 참가자 로그인
       async function handleLogin() {
         clearAuthErrors();
-        if (!ensureServer($("loginErr"))) return;
-
-        var name = $("loginName").value.trim();
-        var pw = $("loginPw").value.trim();
-        if (!name || !pw) {
-          $("loginErr").textContent = "이름과 비밀번호를 모두 입력해주세요.";
-          return;
-        }
-        if (name.indexOf("/") !== -1) {
-          $("loginErr").textContent = "이름에 '/' 기호는 사용할 수 없습니다.";
-          return;
-        }
-
-        var btn = $("loginSubmitBtn");
-        btn.disabled = true;
-        btn.textContent = "로그인 중...";
+        if (!configReady || !fs) return ($("loginErr").textContent = "서버 연결을 확인해주세요.");
+        var name = $("loginName").value.trim(), pw = $("loginPw").value.trim();
+        if (!name || !pw) return ($("loginErr").textContent = "이름과 비밀번호를 모두 입력해주세요.");
+        if (name.indexOf("/") !== -1) return ($("loginErr").textContent = "이름에 '/' 기호는 사용할 수 없습니다.");
+        var btn = $("loginSubmitBtn"); btn.disabled = true; btn.textContent = "로그인 중...";
         try {
           var snap = await withTimeout(fs.collection("users").doc(name).get(), 10000);
-          if (!snap.exists) {
-            $("loginErr").textContent = "가입되지 않은 이름입니다. 상단 [회원가입] 탭에서 먼저 가입해주세요.";
-            showToast("가입되지 않은 이름입니다.");
-            return;
-          }
-          var user = snap.data();
-          if (user.password !== pw) {
-            $("loginErr").textContent = "비밀번호를 잘못 입력했습니다. 다시 확인해주세요.";
-            showToast("비밀번호를 잘못 입력했습니다.");
-            return;
-          }
-          currentUser = { id: name, name: user.name, team: user.team };
-          sSet(USER_STORE_KEY, currentUser);
-          ssDel(HQ_STORE_KEY);
-          isHQMode = false;
-          $("loginPw").value = "";
-          showToast(user.team + "조 " + user.name + "님 환영합니다!");
+          if (!snap.exists) return ($("loginErr").textContent = "가입되지 않은 이름입니다. 상단 [회원가입] 탭에서 먼저 가입해주세요.");
+          var u = snap.data();
+          if (u.password !== pw) return ($("loginErr").textContent = "비밀번호를 잘못 입력했습니다. 다시 확인해주세요.");
+          currentUser = { id: name, name: u.name, team: u.team };
+          sSet(USER_STORE_KEY, currentUser); ssDel(HQ_STORE_KEY); isHQMode = false; $("loginPw").value = "";
+          showToast(u.team + "조 " + u.name + "님 환영합니다!");
           initScreen();
-        } catch (err) {
-          console.error(err);
-          $("loginErr").textContent = formatDbError(err);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "로그인";
-        }
+        } catch (err) { $("loginErr").textContent = formatDbError(err); }
+        finally { btn.disabled = false; btn.textContent = "로그인"; }
       }
 
-      // 참가자 회원가입 (동일 이름 2명 가입 차단)
       async function handleSignup() {
         clearAuthErrors();
-        if (!ensureServer($("signupErr"))) return;
-
-        var name = $("signupName").value.trim();
-        var pw = $("signupPw").value.trim();
-        var pw2 = $("signupPw2").value.trim();
-        var team = selectedTeamForSignup;
-
-        if (!name) { $("signupErr").textContent = "이름을 입력해주세요."; return; }
-        if (name.indexOf("/") !== -1) { $("signupErr").textContent = "이름에 '/' 기호는 사용할 수 없습니다."; return; }
-        if (!pw) { $("signupErr").textContent = "비밀번호를 입력해주세요."; return; }
-        if (pw !== pw2) {
-          $("signupErr").textContent = "비밀번호 확인이 일치하지 않습니다.";
-          showToast("비밀번호 확인을 다시 입력해주세요.");
-          return;
-        }
-
-        var btn = $("signupSubmitBtn");
-        btn.disabled = true;
-        btn.textContent = "가입 확인 중...";
+        if (!configReady || !fs) return ($("signupErr").textContent = "서버 연결을 확인해주세요.");
+        var name = $("signupName").value.trim(), pw = $("signupPw").value.trim(), pw2 = $("signupPw2").value.trim(), team = selectedTeamForSignup;
+        if (!name) return ($("signupErr").textContent = "이름을 입력해주세요.");
+        if (name.indexOf("/") !== -1) return ($("signupErr").textContent = "이름에 '/' 기호는 사용할 수 없습니다.");
+        if (!pw) return ($("signupErr").textContent = "비밀번호를 입력해주세요.");
+        if (pw !== pw2) return ($("signupErr").textContent = "비밀번호 확인이 일치하지 않습니다.");
+        var btn = $("signupSubmitBtn"); btn.disabled = true; btn.textContent = "가입 확인 중...";
         try {
           var ref = fs.collection("users").doc(name);
           var snap = await withTimeout(ref.get(), 10000);
-          if (snap.exists) {
-            $("signupErr").textContent = "이미 가입된 이름입니다. 같은 이름으로 중복 가입할 수 없습니다.";
-            showToast("이미 사용 중인 이름입니다.");
-            return;
-          }
-
+          if (snap.exists) return ($("signupErr").textContent = "이미 가입된 이름입니다. 같은 이름으로 중복 가입할 수 없습니다.");
           await withTimeout(ref.set({ name: name, team: team, password: pw, createdAt: Date.now() }), 10000);
           currentUser = { id: name, name: name, team: team };
-          sSet(USER_STORE_KEY, currentUser);
-          ssDel(HQ_STORE_KEY);
-          isHQMode = false;
-          $("signupName").value = "";
-          $("signupPw").value = "";
-          $("signupPw2").value = "";
+          sSet(USER_STORE_KEY, currentUser); ssDel(HQ_STORE_KEY); isHQMode = false;
+          $("signupName").value = ""; $("signupPw").value = ""; $("signupPw2").value = "";
           showToast(team + "조 " + name + "님 회원가입 완료!");
           initScreen();
-        } catch (err) {
-          console.error(err);
-          $("signupErr").textContent = formatDbError(err);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "회원가입 완료";
-        }
+        } catch (err) { $("signupErr").textContent = formatDbError(err); }
+        finally { btn.disabled = false; btn.textContent = "회원가입 완료"; }
       }
 
-      // HQ 로그인
       function handleHQLogin() {
         clearAuthErrors();
-        if (!ensureServer($("hqErr"))) return;
         var pw = $("hqLoginPw").value.trim();
-        if (!pw) { $("hqErr").textContent = "비밀번호를 입력해주세요."; return; }
-        if (pw === HQ_PASSWORD) {
-          isHQMode = true;
-          ssSet(HQ_STORE_KEY, "1");
-          $("hqLoginPw").value = "";
-          initScreen();
-        } else {
-          $("hqErr").textContent = "비밀번호를 잘못 입력했습니다.";
-          showToast("비밀번호를 잘못 입력했습니다.");
-        }
+        if (!pw) return ($("hqErr").textContent = "비밀번호를 입력해주세요.");
+        if (pw === HQ_PASSWORD) { isHQMode = true; ssSet(HQ_STORE_KEY, "1"); $("hqLoginPw").value = ""; initScreen(); }
+        else { $("hqErr").textContent = "비밀번호를 잘못 입력했습니다."; }
       }
 
       $("loginSubmitBtn").addEventListener("click", handleLogin);
@@ -974,797 +707,502 @@
       $("loginPw").addEventListener("keydown", function (e) { if (e.key === "Enter") handleLogin(); });
       $("signupPw2").addEventListener("keydown", function (e) { if (e.key === "Enter") handleSignup(); });
       $("hqLoginPw").addEventListener("keydown", function (e) { if (e.key === "Enter") handleHQLogin(); });
+      $("logoutBtn").addEventListener("click", function () { clearListeners(); sDel(USER_STORE_KEY); currentUser = null; livePosts = []; olderPosts = []; initScreen(); showToast("로그아웃되었습니다."); });
+      $("hqLogoutBtn").addEventListener("click", function () { clearListeners(); ssDel(HQ_STORE_KEY); isHQMode = false; initScreen(); showToast("HQ에서 로그아웃되었습니다."); });
 
-      $("logoutBtn").addEventListener("click", function () {
-        sDel(USER_STORE_KEY);
-        currentUser = null;
-        initScreen();
-        showToast("로그아웃되었습니다.");
-      });
-
-      $("hqLogoutBtn").addEventListener("click", function () {
-        ssDel(HQ_STORE_KEY);
-        isHQMode = false;
-        initScreen();
-        showToast("HQ에서 로그아웃되었습니다.");
-      });
-
-      // =========================================================
-      // 화면 라우팅 (절대 3개 화면이 동시에 숨겨지지 않음)
-      // =========================================================
       function initScreen() {
-        if (!configReady || !fs) {
-          showOnly("authScreen");
-          return;
-        }
-
-        if (isHQMode) {
-          showOnly("hqScreen");
-          loadHQDashboard();
-          return;
-        }
-
-        if (!currentUser || !currentUser.id) {
-          showOnly("authScreen");
-          return;
-        }
-
+        clearListeners();
+        if (!configReady || !fs) { showOnly("authScreen"); return; }
+        if (isHQMode) { showOnly("hqScreen"); startHQListeners(); return; }
+        if (!currentUser || !currentUser.id) { showOnly("authScreen"); return; }
         showOnly("appScreen");
+        applyParticipantHeader();
+        buildMissionOptions();
+        olderPosts = []; lastOlderDoc = null;
+        $("feedList").innerHTML = '<div class="empty-state">실시간 연결 중...</div>';
+        startParticipantListeners();
+      }
+      function applyParticipantHeader() {
+        if (!currentUser) return;
         $("topTeamBadge").textContent = currentUser.team + "조";
         $("topUserName").textContent = currentUser.name;
         $("filterTeamBtn").textContent = "우리 조 (" + currentUser.team + "조)";
         $("myProfileInfo").textContent = currentUser.team + "조 · " + currentUser.name;
-
-        buildMissionOptions();
-        verifyAccountInBackground();
-        refreshParticipantData();
       }
+      document.addEventListener("visibilitychange", function () {
+        if (!configReady || !fs) return;
+        if (document.hidden) clearListeners();
+        else if (isHQMode) startHQListeners();
+        else if (currentUser && currentUser.id) startParticipantListeners();
+      });
+      $("liveReconnectBtn").addEventListener("click", function () { startParticipantListeners(); showToast("실시간 연결을 새로고침했습니다."); });
+      $("hqReconnectBtn").addEventListener("click", function () { startHQListeners(); showToast("HQ 실시간 연결을 새로고침했습니다."); });
 
-      async function verifyAccountInBackground() {
+      // 참가자 실시간 구독
+      function startParticipantListeners() {
+        clearListeners();
         if (!currentUser || !fs) return;
-        try {
-          var uSnap = await withTimeout(fs.collection("users").doc(currentUser.id).get(), 8000);
-          if (!uSnap.exists) {
-            sDel(USER_STORE_KEY);
-            currentUser = null;
-            showOnly("authScreen");
-            showToast("계정이 초기화되었습니다. 다시 회원가입해주세요.");
-            return;
+        activeUnsubs.push(fs.collection("users").doc(currentUser.id).onSnapshot(function (snap) {
+          if (!snap.exists) { clearListeners(); sDel(USER_STORE_KEY); currentUser = null; showOnly("authScreen"); showToast("계정이 초기화되었습니다."); return; }
+          var d = snap.data();
+          if (d.team !== currentUser.team || d.name !== currentUser.name) {
+            currentUser = { id: currentUser.id, name: d.name, team: d.team };
+            sSet(USER_STORE_KEY, currentUser); applyParticipantHeader(); startParticipantListeners();
           }
-          var fresh = uSnap.data();
-          currentUser = { id: currentUser.id, name: fresh.name, team: fresh.team };
-          sSet(USER_STORE_KEY, currentUser);
-        } catch (err) {
-          console.error(err);
-        }
-      }
-
-      async function refreshParticipantData() {
-        await Promise.all([
-          loadEventSettings(),
-          loadTeamBingo(),
-          loadFeed(true)
-        ]);
-      }
-
-      $("refreshAllBtn").addEventListener("click", async function () {
-        showToast("최신 내용을 불러오는 중...");
-        await refreshParticipantData();
-        showToast("새로고침 완료!");
-      });
-
-      function switchTab(tabId) {
-        ["tabFeed", "tabMission", "tabUpload", "tabMy"].forEach(function (id) {
-          $(id).classList.toggle("hidden", id !== tabId);
-        });
-        document.querySelectorAll(".nav-btn").forEach(function (b) {
-          b.classList.toggle("active", b.dataset.tab === tabId);
-        });
-        if (tabId === "tabMission") loadTeamBingo();
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-
-      document.querySelectorAll(".nav-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
-      });
-      $("topUserChip").addEventListener("click", function () { switchTab("tabMy"); });
-      $("feedBingoBanner").addEventListener("click", function () { switchTab("tabMission"); });
-
-      function buildMissionOptions() {
-        var html = '<option value="">연결 안 함 (자유 업로드)</option><optgroup label="⚡ 1분 컷">';
-        QUICK_MISSIONS.forEach(function (m) {
-          html += '<option value="quick:' + m.id + '">⚡ ' + m.title + '</option>';
-        });
-        html += '</optgroup><optgroup label="🎯 5×5 조별 빙고 (25칸)">';
-        BINGO_ITEMS.forEach(function (label, idx) {
-          html += '<option value="bingo:' + idx + '">#' + (idx + 1) + ' ' + label + '</option>';
-        });
-        html += '</optgroup>';
-        $("missionSelect").innerHTML = html;
-
-        $("quickMissionList").innerHTML = QUICK_MISSIONS.map(function (m) {
-          return '<div class="quick-card">' +
-            '<div><div style="font-size:14px;font-weight:700;margin-bottom:3px;">⚡ ' + m.title + '</div>' +
-            '<div style="font-size:12px;color:var(--sub);">' + m.desc + '</div></div>' +
-            '<button type="button" class="btn btn-primary btn-sm" data-quick="' + m.id + '">올리기</button>' +
-            '</div>';
-        }).join("");
-
-        $("quickMissionList").querySelectorAll("[data-quick]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            $("missionSelect").value = "quick:" + btn.dataset.quick;
-            switchTab("tabUpload");
-          });
-        });
-      }
-
-      // 공지 · 업로드 마감 상태 · 시상 공개 배너 로드
-      async function loadEventSettings() {
-        try {
-          var snaps = await withTimeout(Promise.all([
-            fs.collection("settings").doc("liveNotice").get(),
-            fs.collection("settings").doc("eventState").get(),
-            fs.collection("settings").doc("awards").get()
-          ]), 10000);
-
-          var noticeText = snaps[0].exists ? (snaps[0].data().text || "").trim() : "";
-          var nBox = $("liveNoticeBox");
-          if (noticeText) {
-            nBox.textContent = "📢 " + noticeText;
-            nBox.classList.remove("hidden");
-          } else {
-            nBox.classList.add("hidden");
-          }
-
-          eventState = snaps[1].exists ? snaps[1].data() : { uploadLocked: false };
+        }));
+        activeUnsubs.push(fs.collection("settings").doc("liveNotice").onSnapshot(function (snap) {
+          var txt = snap.exists ? (snap.data().text || "").trim() : "";
+          $("liveNoticeBox").textContent = txt ? "📢 " + txt : "";
+          $("liveNoticeBox").classList.toggle("hidden", !txt);
+        }));
+        activeUnsubs.push(fs.collection("settings").doc("eventState").onSnapshot(function (snap) {
+          eventState = snap.exists ? snap.data() : { uploadLocked: false };
           var locked = Boolean(eventState.uploadLocked);
           $("uploadLockBanner").classList.toggle("hidden", !locked);
           $("uploadTabLockNotice").classList.toggle("hidden", !locked);
           $("submitPostBtn").disabled = locked;
           $("submitPostBtn").textContent = locked ? "사진 제출이 마감되었습니다" : "게시물 올리기";
-
-          var aw = snaps[2].exists ? snaps[2].data() : null;
-          var aBox = $("publicAwardsBox");
-          if (aw && aw.published && (aw.pulitzer || aw.variety)) {
-            var cards = [];
-            var fetchWin = async function (label, info) {
-              if (!info || !info.postId) return null;
-              var pSnap = await fs.collection("posts").doc(info.postId).get();
-              if (!pSnap.exists) return null;
-              var p = pSnap.data();
-              return { label: label, team: p.team, authorName: p.authorName, image: p.image, caption: p.caption || "" };
-            };
-            var winners = await Promise.all([
-              fetchWin("🏆 상신 퓰리쳐상", aw.pulitzer),
-              fetchWin("😂 예능 사진상", aw.variety)
-            ]);
-            winners.forEach(function (w, idx) {
-              if (!w) return;
-              cards.push(
-                '<div class="winner-mini" data-widx="' + idx + '">' +
-                  '<img src="' + w.image + '" alt="수상작" />' +
-                  '<div class="winner-mini-txt">' +
-                    '<div style="font-weight:800;color:#92400e;">' + w.label + '</div>' +
-                    '<div style="font-weight:700;margin-top:2px;">' + escapeHtml(w.team) + '조 ' + escapeHtml(w.authorName) + '</div>' +
-                  '</div>' +
-                '</div>'
-              );
-            });
-            if (cards.length) {
-              aBox.innerHTML =
-                '<div style="font-size:14px;font-weight:800;color:#92400e;">🎉 상신스타그램 특별 시상 결과</div>' +
-                '<div class="awards-banner-grid">' + cards.join("") + '</div>';
-              aBox.classList.remove("hidden");
-              aBox.querySelectorAll("[data-widx]").forEach(function (el) {
-                el.addEventListener("click", function () {
-                  var w = winners[Number(el.dataset.widx)];
-                  if (w) openImageModal(w.label + " · " + w.team + "조 " + w.authorName, w.image, w.caption);
-                });
-              });
-            } else {
-              aBox.classList.add("hidden");
-            }
-          } else {
-            aBox.classList.add("hidden");
-          }
-        } catch (err) {
-          console.error(err);
-        }
-      }
-
-      // =========================================================
-      // 피드 (최신 15장 페이징)
-      // =========================================================
-      $("feedFilterRow").addEventListener("click", function (e) {
-        var btn = e.target.closest(".pill");
-        if (!btn) return;
-        currentFeedFilter = btn.dataset.filter;
-        $("feedFilterRow").querySelectorAll(".pill").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
-        });
-        renderFeed();
-      });
-
-      async function loadFeed(reset) {
-        if (reset) {
-          loadedPosts = [];
-          lastVisibleDoc = null;
-          hasMorePosts = true;
-          $("feedList").innerHTML = '<div class="empty-state">불러오는 중...</div>';
-        }
-        if (!hasMorePosts) return;
-
-        try {
-          var q = fs.collection("posts").orderBy("createdAt", "desc");
-          if (lastVisibleDoc) q = q.startAfter(lastVisibleDoc);
-          var snap = await withTimeout(q.limit(PAGE_SIZE).get(), 10000);
-
-          if (snap.docs.length < PAGE_SIZE) hasMorePosts = false;
-          if (snap.docs.length > 0) {
-            lastVisibleDoc = snap.docs[snap.docs.length - 1];
-            snap.docs.forEach(function (d) {
-              loadedPosts.push(Object.assign({ id: d.id }, d.data()));
-            });
-          }
+        }));
+        activeUnsubs.push(fs.collection("settings").doc("awards").onSnapshot(function (snap) {
+          renderPublicAwardsBanner(snap.exists ? snap.data() : null);
+        }));
+        activeUnsubs.push(fs.collection("bingo").doc(currentUser.team).onSnapshot(function (snap) {
+          teamBingoCells = snap.exists ? (snap.data().cells || {}) : {};
+          renderBingo();
+        }));
+        activeUnsubs.push(fs.collection("posts").orderBy("createdAt", "desc").limit(PAGE_SIZE).onSnapshot(function (snap) {
+          livePosts = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          lastLiveDoc = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+          if (!olderPosts.length) hasMorePosts = snap.docs.length === PAGE_SIZE;
           $("loadMoreBtn").classList.toggle("hidden", !hasMorePosts);
           renderFeed();
-        } catch (err) {
-          console.error(err);
-          $("feedList").innerHTML = '<div class="empty-state">' + escapeHtml(formatDbError(err)) + '</div>';
-        }
+        }, function (err) { $("feedList").innerHTML = '<div class="empty-state">' + escapeHtml(formatDbError(err)) + '</div>'; }));
       }
 
-      $("loadMoreBtn").addEventListener("click", function () { loadFeed(false); });
+      async function renderPublicAwardsBanner(aw) {
+        var aBox = $("publicAwardsBox");
+        if (!aw || !aw.published || (!aw.pulitzer && !aw.variety)) { aBox.classList.add("hidden"); return; }
+        var fetchWin = async function (label, info) {
+          if (!info || !info.postId) return null;
+          if (!awardPostCache[info.postId]) {
+            var ps = await fs.collection("posts").doc(info.postId).get();
+            if (!ps.exists) return null;
+            awardPostCache[info.postId] = ps.data();
+          }
+          var p = awardPostCache[info.postId];
+          return { label: label, team: p.team, authorName: p.authorName, image: p.image, caption: p.caption || "" };
+        };
+        try {
+          var wins = await Promise.all([fetchWin("🏆 상신 퓰리쳐상", aw.pulitzer), fetchWin("😂 예능 사진상", aw.variety)]);
+          var cards = wins.map(function (w, i) {
+            if (!w) return "";
+            return '<div class="winner-mini" data-widx="' + i + '"><img src="' + w.image + '" /><div class="winner-mini-txt"><div style="font-weight:800;color:#92400e;">' + w.label + '</div><div style="font-weight:700;margin-top:2px;">' + escapeHtml(w.team) + '조 ' + escapeHtml(w.authorName) + '</div></div></div>';
+          }).filter(Boolean);
+          if (!cards.length) { aBox.classList.add("hidden"); return; }
+          aBox.innerHTML = '<div style="font-size:14px;font-weight:800;color:#92400e;">🎉 상신스타그램 특별 시상 결과</div><div class="awards-banner-grid">' + cards.join("") + '</div>';
+          aBox.classList.remove("hidden");
+          aBox.querySelectorAll("[data-widx]").forEach(function (el) {
+            el.addEventListener("click", function () {
+              var w = wins[Number(el.dataset.widx)];
+              if (w) openImageModal(w.label + " · " + w.team + "조 " + w.authorName, w.image, w.caption);
+            });
+          });
+        } catch (e) {}
+      }
+
+      function switchTab(tabId) {
+        ["tabFeed", "tabMission", "tabUpload", "tabMy"].forEach(function (id) { $(id).classList.toggle("hidden", id !== tabId); });
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tabId); });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      document.querySelectorAll(".nav-btn").forEach(function (btn) { btn.addEventListener("click", function () { switchTab(btn.dataset.tab); }); });
+      $("topUserChip").addEventListener("click", function () { switchTab("tabMy"); });
+      $("feedBingoBanner").addEventListener("click", function () { switchTab("tabMission"); });
+
+      function buildMissionOptions() {
+        var html = '<option value="">연결 안 함 (자유 업로드)</option><optgroup label="⚡ 1분 컷">';
+        QUICK_MISSIONS.forEach(function (m) { html += '<option value="quick:' + m.id + '">⚡ ' + m.title + '</option>'; });
+        html += '</optgroup><optgroup label="🎯 5×5 조별 빙고 (25칸)">';
+        BINGO_ITEMS.forEach(function (l, i) { html += '<option value="bingo:' + i + '">#' + (i + 1) + ' ' + l + '</option>'; });
+        html += '</optgroup>';
+        $("missionSelect").innerHTML = html;
+        $("quickMissionList").innerHTML = QUICK_MISSIONS.map(function (m) {
+          return '<div class="quick-card"><div><div style="font-size:14px;font-weight:700;margin-bottom:3px;">⚡ ' + m.title + '</div><div style="font-size:12px;color:var(--sub);">' + m.desc + '</div></div><button type="button" class="btn btn-primary btn-sm" data-quick="' + m.id + '">올리기</button></div>';
+        }).join("");
+        $("quickMissionList").querySelectorAll("[data-quick]").forEach(function (b) {
+          b.addEventListener("click", function () { $("missionSelect").value = "quick:" + b.dataset.quick; switchTab("tabUpload"); });
+        });
+      }
+
+      $("feedFilterRow").addEventListener("click", function (e) {
+        var btn = e.target.closest(".pill"); if (!btn) return;
+        currentFeedFilter = btn.dataset.filter;
+        $("feedFilterRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        renderFeed();
+      });
+      $("loadMoreBtn").addEventListener("click", async function () {
+        var cur = lastOlderDoc || lastLiveDoc; if (!cur) return;
+        var btn = $("loadMoreBtn"); btn.disabled = true; btn.textContent = "불러오는 중...";
+        try {
+          var snap = await withTimeout(fs.collection("posts").orderBy("createdAt", "desc").startAfter(cur).limit(PAGE_SIZE).get(), 10000);
+          if (snap.docs.length < PAGE_SIZE) hasMorePosts = false;
+          if (snap.docs.length) {
+            lastOlderDoc = snap.docs[snap.docs.length - 1];
+            snap.docs.forEach(function (d) { olderPosts.push(Object.assign({ id: d.id }, d.data())); });
+          }
+          btn.classList.toggle("hidden", !hasMorePosts); renderFeed();
+        } catch (err) { showToast(formatDbError(err)); }
+        finally { btn.disabled = false; btn.textContent = "이전 사진 더 보기 (15장씩)"; }
+      });
 
       function renderFeed() {
-        var filtered = loadedPosts.filter(function (p) {
+        if (!currentUser) return;
+        var filtered = getAllFeedPosts().filter(function (p) {
           if (currentFeedFilter === "public") return p.visibility === "public";
           if (currentFeedFilter === "team") return p.team === currentUser.team && p.visibility !== "private";
-          if (currentFeedFilter === "private") return p.authorId === currentUser.id;
-          return false;
+          return p.authorId === currentUser.id;
         });
-
         if (!filtered.length) {
           $("feedList").innerHTML = '<div class="empty-state">아직 올라온 사진이 없습니다.<br/>하단 <b>➕ 올리기</b>로 첫 사진을 남겨보세요!</div>';
           return;
         }
-
         $("feedList").innerHTML = filtered.map(function (p) {
-          var likes = Array.isArray(p.likes) ? p.likes : [];
-          var cheers = Array.isArray(p.cheers) ? p.cheers : [];
-          var liked = likes.indexOf(currentUser.id) !== -1;
-          var cheered = cheers.indexOf(currentUser.id) !== -1;
-
+          var likes = Array.isArray(p.likes) ? p.likes : [], cheers = Array.isArray(p.cheers) ? p.cheers : [];
           var tags = [];
           if (p.visibility === "team") tags.push('<span class="tag">👥 우리 조 전용</span>');
           if (p.visibility === "private") tags.push('<span class="tag">🔒 나만 보기</span>');
           if (p.missionLabel) tags.push('<span class="tag">#' + escapeHtml(p.missionLabel) + '</span>');
           if (p.nomPulitzer) tags.push('<span class="tag gold">🏆 퓰리쳐상 후보</span>');
           if (p.nomVariety) tags.push('<span class="tag gold">😂 예능상 후보</span>');
-
-          return '<article class="post-card">' +
-            '<div class="post-head">' +
-              '<div class="post-author"><span class="team-dot">' + escapeHtml(p.team) + '조</span><span>' + escapeHtml(p.authorName) + '</span></div>' +
-              '<span class="post-time">' + timeAgo(p.createdAt) + '</span>' +
-            '</div>' +
-            '<img class="post-img" src="' + p.image + '" loading="lazy" alt="사진" data-zoom="' + p.id + '" />' +
-            '<div class="post-body">' +
-              (tags.length ? '<div class="tag-row">' + tags.join("") + '</div>' : '') +
-              (p.caption ? '<p class="post-caption">' + escapeHtml(p.caption) + '</p>' : '') +
-              '<div class="post-actions">' +
-                '<div class="react-group">' +
-                  '<button type="button" class="react-btn ' + (liked ? 'active' : '') + '" data-react="likes" data-id="' + p.id + '">❤️ <span>' + likes.length + '</span></button>' +
-                  '<button type="button" class="react-btn ' + (cheered ? 'active' : '') + '" data-react="cheers" data-id="' + p.id + '">👍 <span>' + cheers.length + '</span></button>' +
-                '</div>' +
-                (p.authorId === currentUser.id ? '<button type="button" class="btn btn-outline btn-sm" data-del="' + p.id + '">삭제</button>' : '') +
-              '</div>' +
-            '</div>' +
-          '</article>';
+          return '<article class="post-card"><div class="post-head"><div class="post-author"><span class="team-dot">' + escapeHtml(p.team) + '조</span><span>' + escapeHtml(p.authorName) + '</span></div><span class="post-time">' + timeAgo(p.createdAt) + '</span></div>' +
+            '<img class="post-img" src="' + p.image + '" loading="lazy" data-zoom="' + p.id + '" />' +
+            '<div class="post-body">' + (tags.length ? '<div class="tag-row">' + tags.join("") + '</div>' : '') +
+            (p.caption ? '<p class="post-caption">' + escapeHtml(p.caption) + '</p>' : '') +
+            '<div class="post-actions"><div class="react-group">' +
+            '<button type="button" class="react-btn ' + (likes.indexOf(currentUser.id) !== -1 ? 'active' : '') + '" data-react="likes" data-id="' + p.id + '">❤️ <span>' + likes.length + '</span></button>' +
+            '<button type="button" class="react-btn ' + (cheers.indexOf(currentUser.id) !== -1 ? 'active' : '') + '" data-react="cheers" data-id="' + p.id + '">👍 <span>' + cheers.length + '</span></button>' +
+            '</div>' + (p.authorId === currentUser.id ? '<button type="button" class="btn btn-outline btn-sm" data-del="' + p.id + '">삭제</button>' : '') + '</div></div></article>';
         }).join("");
       }
 
       $("feedList").addEventListener("click", async function (e) {
-        var zoomImg = e.target.closest("[data-zoom]");
-        if (zoomImg) {
-          var zp = loadedPosts.find(function (x) { return x.id === zoomImg.dataset.zoom; });
-          if (zp) openImageModal(zp.team + "조 " + zp.authorName, zp.image, zp.caption || "");
-          return;
-        }
-
-        var reactBtn = e.target.closest("[data-react]");
-        if (reactBtn) {
-          var postId = reactBtn.dataset.id;
-          var field = reactBtn.dataset.react;
-          var post = loadedPosts.find(function (p) { return p.id === postId; });
+        var all = getAllFeedPosts();
+        var z = e.target.closest("[data-zoom]");
+        if (z) { var zp = all.find(function (x) { return x.id === z.dataset.zoom; }); if (zp) openImageModal(zp.team + "조 " + zp.authorName, zp.image, zp.caption || ""); return; }
+        var rb = e.target.closest("[data-react]");
+        if (rb) {
+          var pid = rb.dataset.id, f = rb.dataset.react, post = all.find(function (p) { return p.id === pid; });
           if (!post) return;
-          var arr = Array.isArray(post[field]) ? post[field] : [];
-          var has = arr.indexOf(currentUser.id) !== -1;
-
-          post[field] = has
-            ? arr.filter(function (id) { return id !== currentUser.id; })
-            : arr.concat(currentUser.id);
-          renderFeed();
-
+          var has = (Array.isArray(post[f]) ? post[f] : []).indexOf(currentUser.id) !== -1;
           try {
-            var fv = firebase.firestore.FieldValue;
-            var obj = {};
-            obj[field] = has ? fv.arrayRemove(currentUser.id) : fv.arrayUnion(currentUser.id);
-            await fs.collection("posts").doc(postId).update(obj);
-          } catch (err) { console.error(err); }
+            var fv = firebase.firestore.FieldValue, obj = {};
+            obj[f] = has ? fv.arrayRemove(currentUser.id) : fv.arrayUnion(currentUser.id);
+            await fs.collection("posts").doc(pid).update(obj);
+          } catch (err) {}
           return;
         }
-
-        var delBtn = e.target.closest("[data-del]");
-        if (delBtn) {
-          if (!confirm("이 게시물을 삭제할까요?")) return;
-          var delId = delBtn.dataset.del;
-          try {
-            await fs.collection("posts").doc(delId).delete();
-            loadedPosts = loadedPosts.filter(function (p) { return p.id !== delId; });
-            renderFeed();
-            showToast("게시물이 삭제되었습니다.");
-          } catch (err) { showToast("삭제 중 오류가 발생했습니다."); }
+        var db = e.target.closest("[data-del]");
+        if (db && confirm("이 게시물을 삭제할까요?")) {
+          try { await fs.collection("posts").doc(db.dataset.del).delete(); olderPosts = olderPosts.filter(function (p) { return p.id !== db.dataset.del; }); renderFeed(); showToast("삭제되었습니다."); } catch (err) {}
         }
       });
 
-      // =========================================================
-      // 5×5 조별 빙고
-      // =========================================================
       $("missionSubTabs").addEventListener("click", function (e) {
-        var btn = e.target.closest(".pill");
-        if (!btn) return;
-        $("missionSubTabs").querySelectorAll(".pill").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
-        });
+        var btn = e.target.closest(".pill"); if (!btn) return;
+        $("missionSubTabs").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
         $("subBingo").classList.toggle("hidden", btn.dataset.sub !== "bingo");
         $("subQuick").classList.toggle("hidden", btn.dataset.sub !== "quick");
       });
-
-      async function loadTeamBingo() {
-        try {
-          var snap = await withTimeout(fs.collection("bingo").doc(currentUser.team).get(), 10000);
-          teamBingoCells = snap.exists ? (snap.data().cells || {}) : {};
-          renderBingo();
-        } catch (err) { console.error(err); }
-      }
-
       function renderBingo() {
-        var stat = calcBingoStats(teamBingoCells);
-        var pct = Math.round((stat.count / 25) * 100);
-
-        $("bannerTitle").textContent = "🔥 " + currentUser.team + "조 5×5 빙고 " + stat.count + "/25 달성 (" + pct + "%)";
-        $("bannerLines").textContent = "빙고 " + stat.lines + "줄 완성!";
+        if (!currentUser) return;
+        var st = calcBingoStats(teamBingoCells), pct = Math.round((st.count / 25) * 100);
+        $("bannerTitle").textContent = "🔥 " + currentUser.team + "조 5×5 빙고 " + st.count + "/25 달성 (" + pct + "%)";
+        $("bannerLines").textContent = "빙고 " + st.lines + "줄 완성!";
         $("bannerBar").style.width = pct + "%";
-
         $("bingoHeaderTitle").textContent = currentUser.team + "조 5×5 에버랜드 빙고";
-        $("bingoHeaderStat").textContent = stat.count + "/25 칸 · " + stat.lines + "줄 완성";
-
+        $("bingoHeaderStat").textContent = st.count + "/25 칸 · " + st.lines + "줄 완성";
         $("bingoGrid").innerHTML = BINGO_ITEMS.map(function (label, idx) {
-          var cell = teamBingoCells[idx];
-          if (cell && cell.thumb) {
-            var lineCls = stat.inLineCells.has(idx) ? "in-line" : "";
-            return '<div class="bingo-cell filled ' + lineCls + '" data-cell="' + idx + '">' +
-              '<img src="' + cell.thumb + '" alt="' + escapeHtml(label) + '" />' +
-              '<div class="bingo-overlay">' + escapeHtml(label) + '</div></div>';
-          }
-          return '<div class="bingo-cell" data-cell="' + idx + '">' +
-            '<div class="bingo-plus">+</div><div class="bingo-label">' + escapeHtml(label) + '</div></div>';
+          var c = teamBingoCells[idx];
+          if (c && c.thumb) return '<div class="bingo-cell filled ' + (st.inLineCells.has(idx) ? 'in-line' : '') + '" data-cell="' + idx + '"><img src="' + c.thumb + '" /><div class="bingo-overlay">' + escapeHtml(label) + '</div></div>';
+          return '<div class="bingo-cell" data-cell="' + idx + '"><div class="bingo-plus">+</div><div class="bingo-label">' + escapeHtml(label) + '</div></div>';
         }).join("");
       }
-
       $("bingoGrid").addEventListener("click", function (e) {
-        var cellEl = e.target.closest("[data-cell]");
-        if (!cellEl) return;
-        var idx = Number(cellEl.dataset.cell);
-        var existing = teamBingoCells[idx];
-
-        if (existing && existing.thumb) {
-          openImageModal(
-            "#" + (idx + 1) + " " + BINGO_ITEMS[idx],
-            existing.thumb,
-            "달성자: " + currentUser.team + "조 " + existing.authorName + " · " + timeAgo(existing.createdAt),
-            idx
-          );
-        } else {
-          if (eventState.uploadLocked) return showToast("현재 사진 제출이 마감되었습니다.");
-          $("missionSelect").value = "bingo:" + idx;
-          switchTab("tabUpload");
-          showToast("'" + BINGO_ITEMS[idx] + "' 칸이 선택되었습니다.");
+        var el = e.target.closest("[data-cell]"); if (!el) return;
+        var idx = Number(el.dataset.cell), ex = teamBingoCells[idx];
+        if (ex && ex.thumb) openImageModal("#" + (idx + 1) + " " + BINGO_ITEMS[idx], ex.thumb, "달성자: " + currentUser.team + "조 " + ex.authorName + " · " + timeAgo(ex.createdAt), idx);
+        else {
+          if (eventState.uploadLocked) return showToast("사진 제출이 마감되었습니다.");
+          $("missionSelect").value = "bingo:" + idx; switchTab("tabUpload");
         }
       });
 
-      // =========================================================
-      // 사진 업로드
-      // =========================================================
-      $("uploadBox").addEventListener("click", function () {
-        if (eventState.uploadLocked) return showToast("현재 사진 제출이 마감되었습니다.");
-        $("photoInput").click();
-      });
-
+      $("uploadBox").addEventListener("click", function () { if (!eventState.uploadLocked) $("photoInput").click(); else showToast("사진 제출이 마감되었습니다."); });
       $("photoInput").addEventListener("change", async function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
-        try {
-          showToast("사진을 가볍게 압축하는 중...");
-          uploadPhotoData = await compressImage(file);
-          $("uploadBox").innerHTML = '<img src="' + uploadPhotoData.full + '" alt="미리보기" />';
-        } catch (err) {
-          showToast("사진을 불러올 수 없습니다.");
-        }
+        var f = e.target.files[0]; if (!f) return;
+        try { showToast("사진 압축 중..."); uploadPhotoData = await compressImage(f); $("uploadBox").innerHTML = '<img src="' + uploadPhotoData.full + '" />'; } catch (err) { showToast("사진을 불러올 수 없습니다."); }
       });
-
       $("visSelectRow").addEventListener("click", function (e) {
-        var btn = e.target.closest(".pill");
-        if (!btn) return;
+        var btn = e.target.closest(".pill"); if (!btn) return;
         uploadVisibility = btn.dataset.vis;
-        $("visSelectRow").querySelectorAll(".pill").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
-        });
+        $("visSelectRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
       });
-
       $("submitPostBtn").addEventListener("click", async function () {
         if (eventState.uploadLocked) return showToast("사진 제출이 마감되었습니다.");
         if (!uploadPhotoData) return showToast("먼저 사진을 선택해주세요!");
-
-        var btn = $("submitPostBtn");
-        btn.disabled = true;
-        btn.textContent = "올리는 중...";
+        var btn = $("submitPostBtn"); btn.disabled = true; btn.textContent = "올리는 중...";
         try {
-          var stSnap = await withTimeout(fs.collection("settings").doc("eventState").get(), 10000);
-          if (stSnap.exists && stSnap.data().uploadLocked) {
-            eventState.uploadLocked = true;
-            await loadEventSettings();
-            showToast("방금 사진 제출이 마감되었습니다.");
-            return;
-          }
-
-          var missionVal = $("missionSelect").value;
-          var missionType = "";
-          var missionLabel = "";
-          var bingoIndex = null;
-
-          if (missionVal.indexOf("bingo:") === 0) {
-            bingoIndex = Number(missionVal.split(":")[1]);
-            missionType = "bingo";
-            missionLabel = "빙고:" + BINGO_ITEMS[bingoIndex];
-          } else if (missionVal.indexOf("quick:") === 0) {
-            var qId = missionVal.split(":")[1];
-            var found = QUICK_MISSIONS.find(function (m) { return m.id === qId; });
-            missionType = "quick";
-            missionLabel = found ? found.title : "1분컷";
-          }
-
+          var mv = $("missionSelect").value, mt = "", ml = "", bi = null;
+          if (mv.indexOf("bingo:") === 0) { bi = Number(mv.split(":")[1]); mt = "bingo"; ml = "빙고:" + BINGO_ITEMS[bi]; }
+          else if (mv.indexOf("quick:") === 0) { var q = QUICK_MISSIONS.find(function (m) { return m.id === mv.split(":")[1]; }); mt = "quick"; ml = q ? q.title : "1분컷"; }
           var now = Date.now();
-          var postDoc = {
-            authorId: currentUser.id,
-            authorName: currentUser.name,
-            team: currentUser.team,
-            image: uploadPhotoData.full,
-            visibility: uploadVisibility,
-            caption: $("captionInput").value.trim(),
-            missionType: missionType,
-            missionLabel: missionLabel,
-            bingoIndex: bingoIndex,
-            nomPulitzer: $("chkPulitzer").checked,
-            nomVariety: $("chkVariety").checked,
-            likes: [],
-            cheers: [],
-            createdAt: now
-          };
-
-          var addedRef = await withTimeout(fs.collection("posts").add(postDoc), 15000);
-
-          if (bingoIndex !== null && uploadVisibility !== "private") {
-            var cells = {};
-            cells[bingoIndex] = {
-              authorName: currentUser.name,
-              thumb: uploadPhotoData.thumb,
-              postId: addedRef.id,
-              createdAt: now
-            };
+          var added = await withTimeout(fs.collection("posts").add({
+            authorId: currentUser.id, authorName: currentUser.name, team: currentUser.team,
+            image: uploadPhotoData.full, visibility: uploadVisibility, caption: $("captionInput").value.trim(),
+            missionType: mt, missionLabel: ml, bingoIndex: bi,
+            nomPulitzer: $("chkPulitzer").checked, nomVariety: $("chkVariety").checked,
+            likes: [], cheers: [], createdAt: now
+          }), 15000);
+          if (bi !== null && uploadVisibility !== "private") {
+            var cells = {}; cells[bi] = { authorName: currentUser.name, thumb: uploadPhotoData.thumb, postId: added.id, createdAt: now };
             await withTimeout(fs.collection("bingo").doc(currentUser.team).set({ cells: cells }, { merge: true }), 10000);
           }
-
-          uploadPhotoData = null;
-          $("photoInput").value = "";
-          $("uploadBox").innerHTML =
-            '<div style="font-size:28px;">📷</div>' +
-            '<div style="font-size:13px;font-weight:700;margin-top:6px;">사진 찍기 또는 앨범에서 선택</div>' +
-            '<div style="font-size:11px;color:var(--sub);margin-top:3px;">업로드 시 자동으로 가볍게 압축됩니다</div>';
-          $("captionInput").value = "";
-          $("missionSelect").value = "";
-          $("chkPulitzer").checked = false;
-          $("chkVariety").checked = false;
-
-          showToast("업로드 완료!");
-          await Promise.all([loadTeamBingo(), loadFeed(true)]);
-          switchTab(bingoIndex !== null ? "tabMission" : "tabFeed");
-        } catch (err) {
-          console.error(err);
-          showToast(formatDbError(err));
-        } finally {
-          if (!eventState.uploadLocked) {
-            btn.disabled = false;
-            btn.textContent = "게시물 올리기";
-          }
-        }
+          uploadPhotoData = null; $("photoInput").value = ""; $("captionInput").value = ""; $("missionSelect").value = "";
+          $("chkPulitzer").checked = false; $("chkVariety").checked = false;
+          $("uploadBox").innerHTML = '<div style="font-size:28px;">📷</div><div style="font-size:13px;font-weight:700;margin-top:6px;">사진 찍기 또는 앨범에서 선택</div><div style="font-size:11px;color:var(--sub);margin-top:3px;">업로드 시 자동으로 가볍게 압축됩니다</div>';
+          showToast("업로드 완료!"); switchTab(bi !== null ? "tabMission" : "tabFeed");
+        } catch (err) { showToast(formatDbError(err)); }
+        finally { if (!eventState.uploadLocked) { btn.disabled = false; btn.textContent = "게시물 올리기"; } }
       });
 
       // =========================================================
-      // HQ 대시보드
+      // HQ 대시보드 (2탭: 전체 사진 / 통계·랭킹)
       // =========================================================
-      $("hqRefreshBtn").addEventListener("click", async function () {
-        showToast("HQ 데이터를 새로고침하는 중...");
-        await loadHQDashboard();
-        showToast("최신 데이터 반영 완료!");
+      $("hqMainTabs").addEventListener("click", function (e) {
+        var btn = e.target.closest(".pill"); if (!btn) return;
+        var tab = btn.dataset.hqtab;
+        $("hqMainTabs").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        $("hqTabPhotos").classList.toggle("hidden", tab !== "photos");
+        $("hqTabStats").classList.toggle("hidden", tab !== "stats");
       });
 
-      function updateHQToggles() {
-        var lockBtn = $("hqToggleLockBtn");
-        if (eventState.uploadLocked) {
-          lockBtn.textContent = "마감됨 (해제)";
-          lockBtn.style.background = "#dc2626";
-          lockBtn.style.color = "#fff";
-          lockBtn.style.borderColor = "#dc2626";
-        } else {
-          lockBtn.textContent = "진행 중 (마감)";
-          lockBtn.style.background = "#fff";
-          lockBtn.style.color = "#111827";
-          lockBtn.style.borderColor = "#e5e7eb";
-        }
+      $("hqTeamFilterRow").addEventListener("click", function (e) {
+        var btn = e.target.closest(".pill"); if (!btn) return;
+        hqTeamFilter = btn.dataset.tf;
+        $("hqTeamFilterRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        renderHQPhotoGallery();
+      });
 
-        var pubBtn = $("hqTogglePublishBtn");
-        if (hqAwards.published) {
-          pubBtn.textContent = "공개 중 (숨기기)";
-          pubBtn.style.background = "#18181b";
-          pubBtn.style.color = "#fff";
-          pubBtn.style.borderColor = "#18181b";
-        } else {
-          pubBtn.textContent = "비공개 (공개하기)";
-          pubBtn.style.background = "#fff";
-          pubBtn.style.color = "#111827";
-          pubBtn.style.borderColor = "#e5e7eb";
-        }
+      function getFilteredHQPosts() {
+        return hqTeamFilter === "ALL" ? hqAllPosts : hqAllPosts.filter(function (p) { return p.team === hqTeamFilter; });
       }
 
-      $("hqToggleLockBtn").addEventListener("click", async function () {
-        try {
-          eventState.uploadLocked = !eventState.uploadLocked;
-          await withTimeout(fs.collection("settings").doc("eventState").set(eventState, { merge: true }), 10000);
-          updateHQToggles();
-          showToast(eventState.uploadLocked ? "사진 업로드가 마감되었습니다." : "사진 업로드가 다시 열렸습니다.");
-        } catch (err) { showToast(formatDbError(err)); }
-      });
-
-      $("hqTogglePublishBtn").addEventListener("click", async function () {
-        try {
-          hqAwards.published = !hqAwards.published;
-          await withTimeout(fs.collection("settings").doc("awards").set({ published: hqAwards.published }, { merge: true }), 10000);
-          updateHQToggles();
-          showToast(hqAwards.published ? "시상 결과가 모든 참가자 피드에 공개되었습니다!" : "시상 결과가 비공개로 전환되었습니다.");
-        } catch (err) { showToast(formatDbError(err)); }
-      });
-
-      async function loadHQDashboard() {
-        try {
-          var snaps = await withTimeout(Promise.all([
-            fs.collection("posts").orderBy("createdAt", "desc").get(),
-            fs.collection("users").get(),
-            fs.collection("settings").doc("awards").get(),
-            fs.collection("settings").doc("liveNotice").get(),
-            fs.collection("settings").doc("eventState").get(),
-            fs.collection("bingo").doc("A").get(),
-            fs.collection("bingo").doc("B").get(),
-            fs.collection("bingo").doc("C").get(),
-            fs.collection("bingo").doc("D").get()
-          ]), 12000);
-
-          hqAllPosts = snaps[0].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-          hqUsers = snaps[1].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-          hqAwards = snaps[2].exists ? snaps[2].data() : { pulitzer: null, variety: null, published: false };
-          $("hqNoticeInput").value = snaps[3].exists ? (snaps[3].data().text || "") : "";
-          eventState = snaps[4].exists ? snaps[4].data() : { uploadLocked: false };
-          var bingoDocs = [snaps[5], snaps[6], snaps[7], snaps[8]];
-
-          updateHQToggles();
-
-          $("hqTotalPosts").textContent = hqAllPosts.length + "장";
-          $("hqTotalUsers").textContent = hqUsers.length + "명";
-
-          var teamCounts = { A: 0, B: 0, C: 0, D: 0 };
-          var userMap = {};
-          hqAllPosts.forEach(function (p) {
-            if (teamCounts[p.team] !== undefined) teamCounts[p.team]++;
-            var key = p.team + "조 " + p.authorName;
-            userMap[key] = (userMap[key] || 0) + 1;
-          });
-
-          var teamStats = TEAMS.map(function (t, i) {
-            var cells = bingoDocs[i].exists ? (bingoDocs[i].data().cells || {}) : {};
-            var bs = calcBingoStats(cells);
-            return { team: t, count: teamCounts[t], bingoCount: bs.count, bingoLines: bs.lines };
-          }).sort(function (a, b) { return b.count - a.count; });
-
-          $("hqTopTeam").textContent = teamStats[0].count > 0 ? teamStats[0].team + "조" : "-";
-
-          $("hqTeamRanks").innerHTML = teamStats.map(function (t, idx) {
-            return '<div class="rank-row">' +
-              '<div><b>' + (idx + 1) + '위 · ' + t.team + '조</b> <span style="color:var(--sub);font-size:12px;">(빙고 ' + t.bingoCount + '/25 · ' + t.bingoLines + '줄)</span></div>' +
-              '<div><b>' + t.count + '장</b></div></div>';
-          }).join("");
-
-          var userRanks = Object.entries(userMap).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
-          $("hqUserRanks").innerHTML = userRanks.length
-            ? userRanks.map(function (pair, idx) {
-                return '<div class="rank-row"><div><b>' + (idx + 1) + '위</b> · ' + escapeHtml(pair[0]) + '</div><div><b>' + pair[1] + '장</b></div></div>';
-              }).join("")
-            : '<div class="empty-state" style="padding:14px;">아직 업로드 기록이 없습니다.</div>';
-
-          renderHQAwards();
-          renderHQUserList();
-        } catch (err) {
-          console.error(err);
-          showToast(formatDbError(err));
+      function renderHQPhotoGallery() {
+        var list = getFilteredHQPosts();
+        $("hqPhotoCountLabel").textContent = (hqTeamFilter === "ALL" ? "전체 " : hqTeamFilter + "조 ") + list.length + "장";
+        if (!list.length) {
+          $("hqPhotoGallery").innerHTML = '<div class="empty-state" style="grid-column:1/-1;">올라온 사진이 없습니다.</div>';
+          return;
         }
+        $("hqPhotoGallery").innerHTML = list.map(function (p) {
+          var loc = p.missionLabel ? ("🎯 " + escapeHtml(p.missionLabel)) : "📷 자유 업로드";
+          return '<div class="hq-card">' +
+            '<div class="hq-thumb-wrap"><img src="' + p.image + '" loading="lazy" data-hqzoom="' + p.id + '" /><span class="hq-team-badge">' + escapeHtml(p.team) + '조</span></div>' +
+            '<div class="hq-card-info">' +
+              '<div style="font-weight:700;">' + escapeHtml(p.authorName) + ' <span style="font-weight:400;color:var(--sub);font-size:10px;">· ' + timeAgo(p.createdAt) + '</span></div>' +
+              '<div class="hq-meta-line">' + loc + '</div>' +
+              '<div class="hq-card-foot">' +
+                '<span style="font-size:10px;color:var(--sub);">' + visLabel(p.visibility) + '</span>' +
+                '<button type="button" class="btn btn-outline btn-xs" style="color:var(--danger);border-color:#fca5a5;" data-hqdel="' + p.id + '">삭제</button>' +
+              '</div>' +
+            '</div></div>';
+        }).join("");
+      }
+
+      $("hqPhotoGallery").addEventListener("click", async function (e) {
+        var z = e.target.closest("[data-hqzoom]");
+        if (z) {
+          var zp = hqAllPosts.find(function (x) { return x.id === z.dataset.hqzoom; });
+          if (zp) openImageModal(zp.team + "조 " + zp.authorName + " (" + visLabel(zp.visibility) + ")", zp.image, (zp.missionLabel ? "[" + zp.missionLabel + "]\n" : "") + (zp.caption || ""));
+          return;
+        }
+        var d = e.target.closest("[data-hqdel]");
+        if (d && confirm("HQ 권한으로 이 게시물을 삭제할까요?")) {
+          try { await fs.collection("posts").doc(d.dataset.hqdel).delete(); showToast("게시물이 삭제되었습니다."); } catch (err) { showToast(formatDbError(err)); }
+        }
+      });
+
+      // ZIP 일괄 다운로드
+      $("hqZipDownloadBtn").addEventListener("click", async function () {
+        if (typeof JSZip === "undefined") return showToast("ZIP 라이브러리를 불러오는 중입니다. 잠시 후 다시 눌러주세요.");
+        var list = getFilteredHQPosts();
+        if (!list.length) return showToast("다운로드할 사진이 없습니다.");
+        var btn = $("hqZipDownloadBtn");
+        btn.disabled = true;
+        try {
+          var zip = new JSZip();
+          list.forEach(function (p, i) {
+            if (!p.image || p.image.indexOf("base64,") === -1) return;
+            var b64 = p.image.split("base64,")[1];
+            var safeName = (p.authorName || "익명").replace(/[\\/:*?"<>|]/g, "_");
+            var safeTag = (p.missionLabel || "자유").replace(/[\\/:*?"<>|]/g, "_");
+            var folder = (p.team || "기타") + "조";
+            var fname = folder + "_" + safeName + "_" + safeTag + "_" + String(i + 1).padStart(3, "0") + ".jpg";
+            zip.folder(folder).file(fname, b64, { base64: true });
+          });
+          btn.textContent = "압축 중...";
+          var blob = await zip.generateAsync({ type: "blob" }, function (meta) {
+            btn.textContent = "압축 중 " + Math.round(meta.percent) + "%";
+          });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "상신스타그램_" + (hqTeamFilter === "ALL" ? "전체" : hqTeamFilter + "조") + "_" + list.length + "장.zip";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+          showToast(list.length + "장 ZIP 다운로드 완료!");
+        } catch (err) { showToast("ZIP 생성 오류: " + err.message); }
+        finally { btn.disabled = false; btn.textContent = "📦 사진 ZIP 다운로드"; }
+      });
+
+      function startHQListeners() {
+        clearListeners();
+        if (!fs) return;
+        activeUnsubs.push(fs.collection("posts").orderBy("createdAt", "desc").onSnapshot(function (snap) {
+          hqAllPosts = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          renderHQPhotoGallery(); renderHQStats(); renderHQAwards();
+        }, function (err) { showToast(formatDbError(err)); }));
+        activeUnsubs.push(fs.collection("users").onSnapshot(function (snap) {
+          hqUsers = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          $("hqTotalUsers").textContent = hqUsers.length + "명"; renderHQUserList();
+        }));
+        TEAMS.forEach(function (t) {
+          activeUnsubs.push(fs.collection("bingo").doc(t).onSnapshot(function (snap) {
+            hqTeamBingos[t] = snap.exists ? (snap.data().cells || {}) : {}; renderHQStats();
+          }));
+        });
+        activeUnsubs.push(fs.collection("settings").doc("awards").onSnapshot(function (snap) {
+          hqAwards = snap.exists ? snap.data() : { pulitzer: null, variety: null, published: false };
+          updateHQToggles(); renderHQAwards();
+        }));
+        activeUnsubs.push(fs.collection("settings").doc("liveNotice").onSnapshot(function (snap) {
+          if (document.activeElement !== $("hqNoticeInput")) $("hqNoticeInput").value = snap.exists ? (snap.data().text || "") : "";
+        }));
+        activeUnsubs.push(fs.collection("settings").doc("eventState").onSnapshot(function (snap) {
+          eventState = snap.exists ? snap.data() : { uploadLocked: false }; updateHQToggles();
+        }));
+      }
+
+      function updateHQToggles() {
+        var lb = $("hqToggleLockBtn");
+        lb.textContent = eventState.uploadLocked ? "마감됨 (해제)" : "진행 중 (마감)";
+        lb.style.background = eventState.uploadLocked ? "#dc2626" : "#fff";
+        lb.style.color = eventState.uploadLocked ? "#fff" : "#111827";
+        var pb = $("hqTogglePublishBtn");
+        pb.textContent = hqAwards.published ? "공개 중 (숨기기)" : "비공개 (공개하기)";
+        pb.style.background = hqAwards.published ? "#18181b" : "#fff";
+        pb.style.color = hqAwards.published ? "#fff" : "#111827";
+      }
+      $("hqToggleLockBtn").addEventListener("click", async function () {
+        await fs.collection("settings").doc("eventState").set({ uploadLocked: !eventState.uploadLocked }, { merge: true });
+      });
+      $("hqTogglePublishBtn").addEventListener("click", async function () {
+        await fs.collection("settings").doc("awards").set({ published: !hqAwards.published }, { merge: true });
+      });
+
+      function renderHQStats() {
+        $("hqTotalPosts").textContent = hqAllPosts.length + "장";
+        var tc = { A: 0, B: 0, C: 0, D: 0 }, um = {};
+        hqAllPosts.forEach(function (p) {
+          if (tc[p.team] !== undefined) tc[p.team]++;
+          var k = p.team + "조 " + p.authorName; um[k] = (um[k] || 0) + 1;
+        });
+        var ts = TEAMS.map(function (t) {
+          var bs = calcBingoStats(hqTeamBingos[t]);
+          return { team: t, count: tc[t], bc: bs.count, bl: bs.lines };
+        }).sort(function (a, b) { return b.count - a.count; });
+        $("hqTopTeam").textContent = ts[0].count > 0 ? ts[0].team + "조" : "-";
+        $("hqTeamRanks").innerHTML = ts.map(function (t, i) {
+          return '<div class="rank-row"><div><b>' + (i + 1) + '위 · ' + t.team + '조</b> <span style="color:var(--sub);font-size:12px;">(빙고 ' + t.bc + '/25 · ' + t.bl + '줄)</span></div><div><b>' + t.count + '장</b></div></div>';
+        }).join("");
+        var ur = Object.entries(um).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
+        $("hqUserRanks").innerHTML = ur.length
+          ? ur.map(function (p, i) { return '<div class="rank-row"><div><b>' + (i + 1) + '위</b> · ' + escapeHtml(p[0]) + '</div><div><b>' + p[1] + '장</b></div></div>'; }).join("")
+          : '<div class="empty-state" style="padding:14px;">아직 업로드 기록이 없습니다.</div>';
       }
 
       function renderHQUserList() {
         $("hqUserListCount").textContent = hqUsers.length + "명";
-        if (!hqUsers.length) {
-          $("hqUserList").innerHTML = '<div class="empty-state" style="padding:14px;">가입된 참가자가 없습니다.</div>';
-          return;
-        }
-        var sorted = hqUsers.slice().sort(function (a, b) {
-          return (a.team || "").localeCompare(b.team || "") || (a.name || "").localeCompare(b.name || "");
-        });
+        if (!hqUsers.length) return ($("hqUserList").innerHTML = '<div class="empty-state" style="padding:14px;">가입된 참가자가 없습니다.</div>');
+        var sorted = hqUsers.slice().sort(function (a, b) { return (a.team || "").localeCompare(b.team || "") || (a.name || "").localeCompare(b.name || ""); });
         $("hqUserList").innerHTML = sorted.map(function (u) {
-          return '<div class="rank-row">' +
-            '<div><span class="team-dot" style="margin-right:6px;">' + escapeHtml(u.team || "-") + '조</span><b>' + escapeHtml(u.name || u.id) + '</b> <span style="font-size:11px;color:var(--sub);">(비번: ' + escapeHtml(u.password || "") + ')</span></div>' +
-            '<button type="button" class="btn btn-outline btn-xs" style="color:var(--danger);border-color:#fca5a5;" data-deluser="' + escapeHtml(u.id) + '">삭제</button>' +
-          '</div>';
+          return '<div class="rank-row"><div><span class="team-dot" style="margin-right:6px;">' + escapeHtml(u.team || "-") + '조</span><b>' + escapeHtml(u.name || u.id) + '</b> <span style="font-size:11px;color:var(--sub);">(비번: ' + escapeHtml(u.password || "") + ')</span></div><button type="button" class="btn btn-outline btn-xs" style="color:var(--danger);border-color:#fca5a5;" data-deluser="' + escapeHtml(u.id) + '">삭제</button></div>';
         }).join("");
       }
-
       $("hqUserList").addEventListener("click", async function (e) {
-        var btn = e.target.closest("[data-deluser]");
-        if (!btn) return;
-        var uid = btn.dataset.deluser;
-        if (!confirm("'" + uid + "' 계정을 삭제할까요? (삭제하면 해당 학생이 다시 가입할 수 있습니다)")) return;
-        try {
-          await fs.collection("users").doc(uid).delete();
-          hqUsers = hqUsers.filter(function (u) { return u.id !== uid; });
-          $("hqTotalUsers").textContent = hqUsers.length + "명";
-          renderHQUserList();
-          showToast("계정이 삭제되었습니다.");
-        } catch (err) { showToast(formatDbError(err)); }
+        var b = e.target.closest("[data-deluser]"); if (!b) return;
+        if (confirm("'" + b.dataset.deluser + "' 계정을 삭제할까요?")) { await fs.collection("users").doc(b.dataset.deluser).delete(); showToast("삭제되었습니다."); }
       });
 
       $("hqAwardFilterRow").addEventListener("click", function (e) {
-        var btn = e.target.closest(".pill");
-        if (!btn) return;
+        var btn = e.target.closest(".pill"); if (!btn) return;
         hqAwardFilter = btn.dataset.af;
-        $("hqAwardFilterRow").querySelectorAll(".pill").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
-        });
+        $("hqAwardFilterRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
         renderHQAwards();
       });
-
       function renderHQAwards() {
-        var pWin = hqAwards.pulitzer;
-        var vWin = hqAwards.variety;
+        var pw = hqAwards.pulitzer, vw = hqAwards.variety;
         $("hqCurrentAwards").innerHTML =
-          '<div class="rank-row"><span>🏆 <b>상신 퓰리쳐상</b></span><span>' + (pWin ? pWin.team + '조 ' + escapeHtml(pWin.authorName) : '미선정') + '</span></div>' +
-          '<div class="rank-row"><span>😂 <b>예능 사진상</b></span><span>' + (vWin ? vWin.team + '조 ' + escapeHtml(vWin.authorName) : '미선정') + '</span></div>';
-
+          '<div class="rank-row"><span>🏆 <b>상신 퓰리쳐상</b></span><span>' + (pw ? pw.team + '조 ' + escapeHtml(pw.authorName) : '미선정') + '</span></div>' +
+          '<div class="rank-row"><span>😂 <b>예능 사진상</b></span><span>' + (vw ? vw.team + '조 ' + escapeHtml(vw.authorName) : '미선정') + '</span></div>';
         var list = hqAllPosts.filter(function (p) {
           if (p.visibility === "private") return false;
           if (hqAwardFilter === "pulitzer") return p.nomPulitzer;
           if (hqAwardFilter === "variety") return p.nomVariety;
           return true;
         }).slice(0, 40);
-
-        if (!list.length) {
-          $("hqAwardCandidates").innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:16px;">해당 후보 사진이 없습니다.</div>';
-          return;
-        }
-
+        if (!list.length) return ($("hqAwardCandidates").innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:16px;">해당 후보 사진이 없습니다.</div>');
         $("hqAwardCandidates").innerHTML = list.map(function (p) {
-          return '<div class="award-card">' +
-            '<img src="' + p.image + '" loading="lazy" data-hqzoom="' + p.id + '" />' +
-            '<div class="award-info">' +
-              '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(p.team) + '조 ' + escapeHtml(p.authorName) + '</div>' +
-              '<div style="color:var(--sub);font-size:11px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(p.caption || "코멘트 없음") + '</div>' +
-              '<div style="display:flex;gap:4px;">' +
-                '<button type="button" class="btn btn-outline btn-xs" style="flex:1;" data-pick="pulitzer" data-id="' + p.id + '">🏆 퓰리쳐</button>' +
-                '<button type="button" class="btn btn-outline btn-xs" style="flex:1;" data-pick="variety" data-id="' + p.id + '">😂 예능상</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
+          return '<div class="hq-card"><div class="hq-thumb-wrap"><img src="' + p.image + '" loading="lazy" data-hqzoom="' + p.id + '" /><span class="hq-team-badge">' + escapeHtml(p.team) + '조</span></div>' +
+            '<div class="hq-card-info"><div style="font-weight:700;">' + escapeHtml(p.authorName) + '</div><div class="hq-meta-line">' + escapeHtml(p.caption || "코멘트 없음") + '</div>' +
+            '<div style="display:flex;gap:4px;margin-top:4px;"><button type="button" class="btn btn-outline btn-xs" style="flex:1;" data-pick="pulitzer" data-id="' + p.id + '">🏆 퓰리쳐</button><button type="button" class="btn btn-outline btn-xs" style="flex:1;" data-pick="variety" data-id="' + p.id + '">😂 예능상</button></div></div></div>';
         }).join("");
       }
-
       $("hqAwardCandidates").addEventListener("click", async function (e) {
-        var zoomImg = e.target.closest("[data-hqzoom]");
-        if (zoomImg) {
-          var zp = hqAllPosts.find(function (x) { return x.id === zoomImg.dataset.hqzoom; });
-          if (zp) openImageModal(zp.team + "조 " + zp.authorName, zp.image, zp.caption || "");
-          return;
-        }
-
-        var btn = e.target.closest("[data-pick]");
-        if (!btn) return;
-        var type = btn.dataset.pick;
-        var post = hqAllPosts.find(function (p) { return p.id === btn.dataset.id; });
-        if (!post) return;
-
-        hqAwards[type] = { postId: post.id, team: post.team, authorName: post.authorName };
-        try {
-          await fs.collection("settings").doc("awards").set(hqAwards, { merge: true });
-          renderHQAwards();
-          showToast(type === "pulitzer" ? "상신 퓰리쳐상이 선정되었습니다!" : "예능 사진상이 선정되었습니다!");
-        } catch (err) { showToast(formatDbError(err)); }
+        var z = e.target.closest("[data-hqzoom]");
+        if (z) { var zp = hqAllPosts.find(function (x) { return x.id === z.dataset.hqzoom; }); if (zp) openImageModal(zp.team + "조 " + zp.authorName, zp.image, zp.caption || ""); return; }
+        var b = e.target.closest("[data-pick]"); if (!b) return;
+        var post = hqAllPosts.find(function (p) { return p.id === b.dataset.id; }); if (!post) return;
+        var obj = {}; obj[b.dataset.pick] = { postId: post.id, team: post.team, authorName: post.authorName };
+        await fs.collection("settings").doc("awards").set(obj, { merge: true });
+        showToast(b.dataset.pick === "pulitzer" ? "상신 퓰리쳐상 선정 완료!" : "예능 사진상 선정 완료!");
       });
 
       $("hqSaveNoticeBtn").addEventListener("click", async function () {
-        try {
-          var text = $("hqNoticeInput").value.trim();
-          await fs.collection("settings").doc("liveNotice").set({ text: text, updatedAt: Date.now() });
-          showToast("공지가 반영되었습니다.");
-        } catch (err) { showToast(formatDbError(err)); }
+        await fs.collection("settings").doc("liveNotice").set({ text: $("hqNoticeInput").value.trim(), updatedAt: Date.now() });
+        showToast("공지가 반영되었습니다.");
       });
-
       $("hqClearNoticeBtn").addEventListener("click", async function () {
-        try {
-          await fs.collection("settings").doc("liveNotice").set({ text: "", updatedAt: Date.now() });
-          $("hqNoticeInput").value = "";
-          showToast("공지가 지워졌습니다.");
-        } catch (err) { showToast(formatDbError(err)); }
+        await fs.collection("settings").doc("liveNotice").set({ text: "", updatedAt: Date.now() });
+        $("hqNoticeInput").value = ""; showToast("공지가 지워졌습니다.");
       });
-
       $("hqWipeUsersBtn").addEventListener("click", async function () {
-        if (!confirm("정말로 그동안 가입했던 모든 사용자(users)를 삭제할까요?")) return;
-        if (!confirm("삭제 후 복구할 수 없습니다. 진행할까요?")) return;
-        var btn = $("hqWipeUsersBtn");
-        btn.disabled = true;
-        btn.textContent = "삭제 중...";
-        try {
-          var snap = await withTimeout(fs.collection("users").get(), 10000);
-          await Promise.all(snap.docs.map(function (d) { return d.ref.delete(); }));
-          showToast("기존 가입자 " + snap.size + "명이 모두 삭제되었습니다.");
-          loadHQDashboard();
-        } catch (err) {
-          showToast(formatDbError(err));
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "기존 가입자(users) 전체 삭제";
-        }
+        if (!confirm("모든 가입자(users)를 삭제할까요?") || !confirm("복구할 수 없습니다. 진행할까요?")) return;
+        var snap = await fs.collection("users").get();
+        await Promise.all(snap.docs.map(function (d) { return d.ref.delete(); }));
+        showToast("가입자 " + snap.size + "명 삭제 완료");
       });
-
       $("hqWipePostsBtn").addEventListener("click", async function () {
-        if (!confirm("모든 게시물(posts)과 5×5 빙고 기록을 초기화할까요?")) return;
-        var btn = $("hqWipePostsBtn");
-        btn.disabled = true;
-        btn.textContent = "초기화 중...";
-        try {
-          var pSnap = await withTimeout(fs.collection("posts").get(), 10000);
-          var bSnap = await withTimeout(fs.collection("bingo").get(), 10000);
-          await Promise.all([
-            ...pSnap.docs.map(function (d) { return d.ref.delete(); }),
-            ...bSnap.docs.map(function (d) { return d.ref.delete(); }),
-            fs.collection("settings").doc("awards").delete(),
-            fs.collection("settings").doc("eventState").set({ uploadLocked: false }, { merge: true })
-          ]);
-          showToast("게시물 " + pSnap.size + "건과 빙고가 초기화되었습니다.");
-          loadHQDashboard();
-        } catch (err) {
-          showToast(formatDbError(err));
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "게시물(posts) & 5×5 빙고 전체 삭제";
-        }
+        if (!confirm("모든 게시물과 5×5 빙고를 초기화할까요?")) return;
+        var pSnap = await fs.collection("posts").get(), bSnap = await fs.collection("bingo").get();
+        await Promise.all([
+          ...pSnap.docs.map(function (d) { return d.ref.delete(); }),
+          ...bSnap.docs.map(function (d) { return d.ref.delete(); }),
+          fs.collection("settings").doc("awards").delete(),
+          fs.collection("settings").doc("eventState").set({ uploadLocked: false }, { merge: true })
+        ]);
+        showToast("게시물 " + pSnap.size + "건 및 빙고 초기화 완료");
       });
 
-      // 앱 시작
       initScreen();
     })();
   </script>
