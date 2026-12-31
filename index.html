@@ -129,7 +129,7 @@
     .btn-primary { background: var(--accent); color: #fff; width: 100%; }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; }
     .btn-sm { height: 34px; font-size: 12px; padding: 0 11px; border-radius: 8px; width: auto; }
-    .btn-xs { height: 28px; font-size: 11px; padding: 0 8px; border-radius: 7px; width: auto; }
+    .btn-xs { height: 28px; font-size: 11px; padding: 0 8px; border-radius: 7px; width: auto; white-space: nowrap; }
     .btn-danger { background: var(--danger); color: #fff; width: 100%; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .field { margin-bottom: 12px; }
@@ -175,6 +175,7 @@
     .hq-card-info { padding: 8px; font-size: 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .hq-meta-line { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hq-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 4px; }
+    .hq-card-btns { display: flex; gap: 4px; flex-shrink: 0; }
     .toggle-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
@@ -206,6 +207,34 @@
       border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; max-width: 90vw; text-align: center;
     }
     .empty-state { text-align: center; padding: 32px 16px; color: var(--sub); font-size: 13px; }
+    .quick-pick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .quick-pick-btn {
+      min-height: 54px; min-width: 0; padding: 8px 10px; border-radius: 11px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.3;
+      text-align: center; word-break: keep-all; cursor: pointer;
+    }
+    .quick-pick-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .selected-mission-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+      background: var(--accent-soft); font-size: 13px; font-weight: 700;
+    }
+    .selected-mission-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mission-warn { font-size: 11px; font-weight: 600; color: #b45309; margin-top: 6px; line-height: 1.35; }
+    .mini-bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .mini-bingo-cell {
+      aspect-ratio: 1 / 1; min-width: 0; border-radius: 9px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--text); font-family: inherit;
+      font-size: 10px; font-weight: 700; line-height: 1.15; padding: 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; word-break: keep-all; overflow: hidden; cursor: pointer; position: relative;
+    }
+    .mini-bingo-cell .mini-num { font-size: 9px; color: var(--sub); font-weight: 600; margin-bottom: 1px; }
+    .mini-bingo-cell.filled { background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; }
+    .mini-bingo-cell.filled .mini-num { color: #94a3b8; }
+    .mini-bingo-cell.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mini-bingo-cell.selected .mini-num { color: rgba(255,255,255,0.75); }
   </style>
 </head>
 <body>
@@ -324,7 +353,23 @@
               <button type="button" class="pill" data-vis="private">나만 보기</button>
             </div>
           </div>
-          <div class="field"><label>미션 / 5×5 빙고 칸 연결 (선택)</label><select id="missionSelect" class="select"></select></div>
+          <div class="field">
+            <label>미션 / 5×5 빙고 칸 연결 (선택)</label>
+            <div class="pill-row" id="missionModeRow" style="margin-bottom:0;">
+              <button type="button" class="pill active" data-mmode="free">📷 자유</button>
+              <button type="button" class="pill" data-mmode="quick">⚡ 1분 컷</button>
+              <button type="button" class="pill" data-mmode="bingo">🎯 5×5 빙고</button>
+            </div>
+            <div id="uploadQuickGrid" class="quick-pick-grid hidden"></div>
+            <div id="selectedMissionBar" class="selected-mission-bar hidden">
+              <span id="selectedMissionTxt" class="selected-mission-txt"></span>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button type="button" id="changeBingoPickBtn" class="btn btn-outline btn-xs hidden">변경</button>
+                <button type="button" id="clearMissionBtn" class="btn btn-outline btn-xs">✕</button>
+              </div>
+            </div>
+            <div id="missionWarnTxt" class="mission-warn hidden"></div>
+          </div>
           <div class="field">
             <label>특별 시상 후보 등록 (중복 선택 가능)</label>
             <div class="check-row">
@@ -464,7 +509,20 @@
       <div class="card-title"><span id="previewTitle">사진 보기</span><button type="button" id="closePreviewBtn" class="btn btn-outline btn-sm">닫기</button></div>
       <img id="previewImg" style="width:100%; border-radius:10px; margin-bottom:8px;" />
       <div id="previewMeta" style="font-size:13px; color:var(--sub); margin-bottom:10px; white-space:pre-wrap;"></div>
+      <button type="button" id="downloadPreviewBtn" class="btn btn-primary hidden" style="margin-bottom:8px;">📥 이 사진 저장</button>
       <button type="button" id="replaceBingoBtn" class="btn btn-outline hidden">이 칸 새 사진으로 업데이트</button>
+    </div>
+  </div>
+
+  <!-- 5×5 빙고 칸 선택 모달 -->
+  <div id="bingoPickerModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="padding:12px;">
+      <div class="card-title">
+        <span>🎯 연결할 빙고 칸 선택</span>
+        <button type="button" id="closeBingoPickerBtn" class="btn btn-outline btn-sm">닫기</button>
+      </div>
+      <div id="bingoPickerHint" style="font-size:11px; color:var(--sub); margin-bottom:8px;"></div>
+      <div id="bingoPickerGrid" class="mini-bingo-grid"></div>
     </div>
   </div>
 
@@ -553,10 +611,11 @@
       var selectedTeamForSignup = "A", currentFeedFilter = "public";
       var livePosts = [], olderPosts = [], lastLiveDoc = null, lastOlderDoc = null, hasMorePosts = false;
       var teamBingoCells = {}, uploadPhotoData = null, uploadVisibility = "public";
+      var selectedMissionValue = "";
       var eventState = { uploadLocked: false }, awardPostCache = {};
       var hqAllPosts = [], hqUsers = [], hqTeamBingos = { A: {}, B: {}, C: {}, D: {} };
       var hqAwards = { pulitzer: null, variety: null, published: false };
-      var hqAwardFilter = "pulitzer", hqTeamFilter = "ALL", previewCellIndex = null;
+      var hqAwardFilter = "pulitzer", hqTeamFilter = "ALL", previewCellIndex = null, previewDownloadPost = null;
 
       function getAllFeedPosts() {
         var seen = {}, res = [];
@@ -617,19 +676,56 @@
           r.onerror = reject; r.readAsDataURL(file);
         });
       }
-      function openImageModal(title, src, meta, bingoIdx) {
+      function dataUrlToBlob(dataUrl) {
+        var parts = dataUrl.split(",");
+        var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+        var bin = atob(parts[1]);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+      function downloadSingleImage(post) {
+        if (!post || !post.image) return showToast("저장할 사진이 없습니다.");
+        var safeName = (post.authorName || "익명").replace(/[\\/:*?"<>|]/g, "_");
+        var safeTag = (post.missionLabel || "자유").replace(/[\\/:*?"<>|]/g, "_");
+        var teamLabel = (post.team || "기타") + "조";
+        var fname = teamLabel + "_" + safeName + "_" + safeTag + ".jpg";
+        try {
+          var a = document.createElement("a");
+          if (post.image.indexOf("base64,") !== -1) {
+            var url = URL.createObjectURL(dataUrlToBlob(post.image));
+            a.href = url;
+            a.download = fname;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+          } else {
+            a.href = post.image;
+            a.download = fname;
+            document.body.appendChild(a); a.click(); a.remove();
+          }
+          showToast("사진 저장을 시작했습니다.");
+        } catch (err) {
+          showToast("사진 저장 오류: " + err.message);
+        }
+      }
+      function openImageModal(title, src, meta, bingoIdx, downloadPost) {
         previewCellIndex = bingoIdx !== undefined ? bingoIdx : null;
+        previewDownloadPost = downloadPost || null;
         $("previewTitle").textContent = title;
         $("previewImg").src = src;
         $("previewMeta").textContent = meta || "";
+        $("downloadPreviewBtn").classList.toggle("hidden", !previewDownloadPost);
         $("replaceBingoBtn").classList.toggle("hidden", previewCellIndex === null || eventState.uploadLocked);
         $("previewModal").classList.remove("hidden");
       }
       $("closePreviewBtn").addEventListener("click", function () { $("previewModal").classList.add("hidden"); });
       $("previewModal").addEventListener("click", function (e) { if (e.target === $("previewModal")) $("previewModal").classList.add("hidden"); });
+      $("downloadPreviewBtn").addEventListener("click", function () {
+        if (previewDownloadPost) downloadSingleImage(previewDownloadPost);
+      });
       $("replaceBingoBtn").addEventListener("click", function () {
         $("previewModal").classList.add("hidden");
-        $("missionSelect").value = "bingo:" + previewCellIndex;
+        setUploadMission("bingo:" + previewCellIndex);
         switchTab("tabUpload");
       });
 
@@ -707,7 +803,7 @@
       $("loginPw").addEventListener("keydown", function (e) { if (e.key === "Enter") handleLogin(); });
       $("signupPw2").addEventListener("keydown", function (e) { if (e.key === "Enter") handleSignup(); });
       $("hqLoginPw").addEventListener("keydown", function (e) { if (e.key === "Enter") handleHQLogin(); });
-      $("logoutBtn").addEventListener("click", function () { clearListeners(); sDel(USER_STORE_KEY); currentUser = null; livePosts = []; olderPosts = []; initScreen(); showToast("로그아웃되었습니다."); });
+      $("logoutBtn").addEventListener("click", function () { clearListeners(); sDel(USER_STORE_KEY); currentUser = null; livePosts = []; olderPosts = []; setUploadMission(""); initScreen(); showToast("로그아웃되었습니다."); });
       $("hqLogoutBtn").addEventListener("click", function () { clearListeners(); ssDel(HQ_STORE_KEY); isHQMode = false; initScreen(); showToast("HQ에서 로그아웃되었습니다."); });
 
       function initScreen() {
@@ -819,20 +915,106 @@
       $("topUserChip").addEventListener("click", function () { switchTab("tabMy"); });
       $("feedBingoBanner").addEventListener("click", function () { switchTab("tabMission"); });
 
-      function buildMissionOptions() {
-        var html = '<option value="">연결 안 함 (자유 업로드)</option><optgroup label="⚡ 1분 컷">';
-        QUICK_MISSIONS.forEach(function (m) { html += '<option value="quick:' + m.id + '">⚡ ' + m.title + '</option>'; });
-        html += '</optgroup><optgroup label="🎯 5×5 조별 빙고 (25칸)">';
-        BINGO_ITEMS.forEach(function (l, i) { html += '<option value="bingo:' + i + '">#' + (i + 1) + ' ' + l + '</option>'; });
-        html += '</optgroup>';
-        $("missionSelect").innerHTML = html;
-        $("quickMissionList").innerHTML = QUICK_MISSIONS.map(function (m) {
-          return '<div class="quick-card"><div><div style="font-size:14px;font-weight:700;margin-bottom:3px;">⚡ ' + m.title + '</div><div style="font-size:12px;color:var(--sub);">' + m.desc + '</div></div><button type="button" class="btn btn-primary btn-sm" data-quick="' + m.id + '">올리기</button></div>';
-        }).join("");
-        $("quickMissionList").querySelectorAll("[data-quick]").forEach(function (b) {
-          b.addEventListener("click", function () { $("missionSelect").value = "quick:" + b.dataset.quick; switchTab("tabUpload"); });
+      // 미션 / 5×5 빙고 선택 UI (드롭다운 대체)
+      function setMissionModeUI(mode) {
+        $("missionModeRow").querySelectorAll(".pill").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.mmode === mode);
         });
       }
+
+      function updateMissionWarnings() {
+        var msgs = [];
+        if (selectedMissionValue.indexOf("bingo:") === 0) {
+          var idx = Number(selectedMissionValue.split(":")[1]);
+          var c = teamBingoCells[idx];
+          if (c && c.thumb) msgs.push("이미 채워진 칸입니다. 올리면 새 사진으로 교체됩니다.");
+          if (uploadVisibility === "private") msgs.push("'나만 보기' 게시물은 조별 빙고판에 반영되지 않습니다.");
+        }
+        $("missionWarnTxt").textContent = msgs.join(" · ");
+        $("missionWarnTxt").classList.toggle("hidden", !msgs.length);
+      }
+
+      function setUploadMission(val) {
+        selectedMissionValue = val || "";
+        var mode = "free", label = "", isBingo = false;
+        if (selectedMissionValue.indexOf("quick:") === 0) {
+          var qid = selectedMissionValue.split(":")[1];
+          var q = QUICK_MISSIONS.find(function (m) { return m.id === qid; });
+          mode = "quick";
+          label = "⚡ " + (q ? q.title : "1분 컷");
+        } else if (selectedMissionValue.indexOf("bingo:") === 0) {
+          var bi = Number(selectedMissionValue.split(":")[1]);
+          mode = "bingo"; isBingo = true;
+          label = "🎯 #" + (bi + 1) + " " + (BINGO_ITEMS[bi] || "");
+        }
+        setMissionModeUI(mode);
+        $("uploadQuickGrid").classList.toggle("hidden", mode !== "quick");
+        $("uploadQuickGrid").querySelectorAll("[data-pickquick]").forEach(function (b) {
+          b.classList.toggle("active", selectedMissionValue === "quick:" + b.dataset.pickquick);
+        });
+        $("selectedMissionBar").classList.toggle("hidden", !label);
+        $("selectedMissionTxt").textContent = label;
+        $("changeBingoPickBtn").classList.toggle("hidden", !isBingo);
+        updateMissionWarnings();
+      }
+
+      function renderBingoPicker() {
+        var filledCnt = 0;
+        var curIdx = selectedMissionValue.indexOf("bingo:") === 0 ? Number(selectedMissionValue.split(":")[1]) : -1;
+        $("bingoPickerGrid").innerHTML = BINGO_ITEMS.map(function (label, idx) {
+          var filled = Boolean(teamBingoCells[idx] && teamBingoCells[idx].thumb);
+          if (filled) filledCnt++;
+          var cls = "mini-bingo-cell" + (filled ? " filled" : "") + (idx === curIdx ? " selected" : "");
+          var numTxt = filled ? "✓" : ("#" + (idx + 1));
+          return '<button type="button" class="' + cls + '" data-pickbingo="' + idx + '"><span class="mini-num">' + numTxt + '</span><span>' + escapeHtml(label) + '</span></button>';
+        }).join("");
+        $("bingoPickerHint").textContent = "남은 칸 " + (25 - filledCnt) + "개 · ✓ 표시된 칸을 누르면 새 사진으로 교체됩니다.";
+      }
+
+      function openBingoPickerModal() {
+        renderBingoPicker();
+        $("bingoPickerModal").classList.remove("hidden");
+      }
+
+      function buildMissionOptions() {
+        $("uploadQuickGrid").innerHTML = QUICK_MISSIONS.map(function (m) {
+          return '<button type="button" class="quick-pick-btn" data-pickquick="' + m.id + '">⚡ ' + escapeHtml(m.title) + '</button>';
+        }).join("");
+        $("quickMissionList").innerHTML = QUICK_MISSIONS.map(function (m) {
+          return '<div class="quick-card"><div><div style="font-size:14px;font-weight:700;margin-bottom:3px;">⚡ ' + escapeHtml(m.title) + '</div><div style="font-size:12px;color:var(--sub);">' + escapeHtml(m.desc) + '</div></div><button type="button" class="btn btn-primary btn-sm" data-quick="' + m.id + '">올리기</button></div>';
+        }).join("");
+        $("quickMissionList").querySelectorAll("[data-quick]").forEach(function (b) {
+          b.addEventListener("click", function () { setUploadMission("quick:" + b.dataset.quick); switchTab("tabUpload"); });
+        });
+        setUploadMission(selectedMissionValue);
+      }
+
+      $("missionModeRow").addEventListener("click", function (e) {
+        var btn = e.target.closest(".pill"); if (!btn) return;
+        var mode = btn.dataset.mmode;
+        if (mode === "free") {
+          setUploadMission("");
+        } else if (mode === "quick") {
+          if (selectedMissionValue.indexOf("quick:") !== 0) setUploadMission("");
+          setMissionModeUI("quick");
+          $("uploadQuickGrid").classList.remove("hidden");
+        } else if (mode === "bingo") {
+          openBingoPickerModal();
+        }
+      });
+      $("uploadQuickGrid").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pickquick]"); if (!b) return;
+        setUploadMission("quick:" + b.dataset.pickquick);
+      });
+      $("bingoPickerGrid").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pickbingo]"); if (!b) return;
+        setUploadMission("bingo:" + b.dataset.pickbingo);
+        $("bingoPickerModal").classList.add("hidden");
+      });
+      $("changeBingoPickBtn").addEventListener("click", openBingoPickerModal);
+      $("clearMissionBtn").addEventListener("click", function () { setUploadMission(""); });
+      $("closeBingoPickerBtn").addEventListener("click", function () { $("bingoPickerModal").classList.add("hidden"); });
+      $("bingoPickerModal").addEventListener("click", function (e) { if (e.target === $("bingoPickerModal")) $("bingoPickerModal").classList.add("hidden"); });
 
       $("feedFilterRow").addEventListener("click", function (e) {
         var btn = e.target.closest(".pill"); if (!btn) return;
@@ -926,6 +1108,8 @@
           if (c && c.thumb) return '<div class="bingo-cell filled ' + (st.inLineCells.has(idx) ? 'in-line' : '') + '" data-cell="' + idx + '"><img src="' + c.thumb + '" /><div class="bingo-overlay">' + escapeHtml(label) + '</div></div>';
           return '<div class="bingo-cell" data-cell="' + idx + '"><div class="bingo-plus">+</div><div class="bingo-label">' + escapeHtml(label) + '</div></div>';
         }).join("");
+        if (!$("bingoPickerModal").classList.contains("hidden")) renderBingoPicker();
+        updateMissionWarnings();
       }
       $("bingoGrid").addEventListener("click", function (e) {
         var el = e.target.closest("[data-cell]"); if (!el) return;
@@ -933,7 +1117,7 @@
         if (ex && ex.thumb) openImageModal("#" + (idx + 1) + " " + BINGO_ITEMS[idx], ex.thumb, "달성자: " + currentUser.team + "조 " + ex.authorName + " · " + timeAgo(ex.createdAt), idx);
         else {
           if (eventState.uploadLocked) return showToast("사진 제출이 마감되었습니다.");
-          $("missionSelect").value = "bingo:" + idx; switchTab("tabUpload");
+          setUploadMission("bingo:" + idx); switchTab("tabUpload");
         }
       });
 
@@ -946,13 +1130,14 @@
         var btn = e.target.closest(".pill"); if (!btn) return;
         uploadVisibility = btn.dataset.vis;
         $("visSelectRow").querySelectorAll(".pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        updateMissionWarnings();
       });
       $("submitPostBtn").addEventListener("click", async function () {
         if (eventState.uploadLocked) return showToast("사진 제출이 마감되었습니다.");
         if (!uploadPhotoData) return showToast("먼저 사진을 선택해주세요!");
         var btn = $("submitPostBtn"); btn.disabled = true; btn.textContent = "올리는 중...";
         try {
-          var mv = $("missionSelect").value, mt = "", ml = "", bi = null;
+          var mv = selectedMissionValue, mt = "", ml = "", bi = null;
           if (mv.indexOf("bingo:") === 0) { bi = Number(mv.split(":")[1]); mt = "bingo"; ml = "빙고:" + BINGO_ITEMS[bi]; }
           else if (mv.indexOf("quick:") === 0) { var q = QUICK_MISSIONS.find(function (m) { return m.id === mv.split(":")[1]; }); mt = "quick"; ml = q ? q.title : "1분컷"; }
           var now = Date.now();
@@ -967,7 +1152,7 @@
             var cells = {}; cells[bi] = { authorName: currentUser.name, thumb: uploadPhotoData.thumb, postId: added.id, createdAt: now };
             await withTimeout(fs.collection("bingo").doc(currentUser.team).set({ cells: cells }, { merge: true }), 10000);
           }
-          uploadPhotoData = null; $("photoInput").value = ""; $("captionInput").value = ""; $("missionSelect").value = "";
+          uploadPhotoData = null; $("photoInput").value = ""; $("captionInput").value = ""; setUploadMission("");
           $("chkPulitzer").checked = false; $("chkVariety").checked = false;
           $("uploadBox").innerHTML = '<div style="font-size:28px;">📷</div><div style="font-size:13px;font-weight:700;margin-top:6px;">사진 찍기 또는 앨범에서 선택</div><div style="font-size:11px;color:var(--sub);margin-top:3px;">업로드 시 자동으로 가볍게 압축됩니다</div>';
           showToast("업로드 완료!"); switchTab(bi !== null ? "tabMission" : "tabFeed");
@@ -1012,8 +1197,11 @@
               '<div style="font-weight:700;">' + escapeHtml(p.authorName) + ' <span style="font-weight:400;color:var(--sub);font-size:10px;">· ' + timeAgo(p.createdAt) + '</span></div>' +
               '<div class="hq-meta-line">' + loc + '</div>' +
               '<div class="hq-card-foot">' +
-                '<span style="font-size:10px;color:var(--sub);">' + visLabel(p.visibility) + '</span>' +
-                '<button type="button" class="btn btn-outline btn-xs" style="color:var(--danger);border-color:#fca5a5;" data-hqdel="' + p.id + '">삭제</button>' +
+                '<span style="font-size:10px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + visLabel(p.visibility) + '</span>' +
+                '<div class="hq-card-btns">' +
+                  '<button type="button" class="btn btn-outline btn-xs" data-hqsave="' + p.id + '">저장</button>' +
+                  '<button type="button" class="btn btn-outline btn-xs" style="color:var(--danger);border-color:#fca5a5;" data-hqdel="' + p.id + '">삭제</button>' +
+                '</div>' +
               '</div>' +
             '</div></div>';
         }).join("");
@@ -1023,7 +1211,13 @@
         var z = e.target.closest("[data-hqzoom]");
         if (z) {
           var zp = hqAllPosts.find(function (x) { return x.id === z.dataset.hqzoom; });
-          if (zp) openImageModal(zp.team + "조 " + zp.authorName + " (" + visLabel(zp.visibility) + ")", zp.image, (zp.missionLabel ? "[" + zp.missionLabel + "]\n" : "") + (zp.caption || ""));
+          if (zp) openImageModal(zp.team + "조 " + zp.authorName + " (" + visLabel(zp.visibility) + ")", zp.image, (zp.missionLabel ? "[" + zp.missionLabel + "]\n" : "") + (zp.caption || ""), undefined, zp);
+          return;
+        }
+        var s = e.target.closest("[data-hqsave]");
+        if (s) {
+          var sp = hqAllPosts.find(function (x) { return x.id === s.dataset.hqsave; });
+          if (sp) downloadSingleImage(sp);
           return;
         }
         var d = e.target.closest("[data-hqdel]");
@@ -1169,7 +1363,7 @@
       }
       $("hqAwardCandidates").addEventListener("click", async function (e) {
         var z = e.target.closest("[data-hqzoom]");
-        if (z) { var zp = hqAllPosts.find(function (x) { return x.id === z.dataset.hqzoom; }); if (zp) openImageModal(zp.team + "조 " + zp.authorName, zp.image, zp.caption || ""); return; }
+        if (z) { var zp = hqAllPosts.find(function (x) { return x.id === z.dataset.hqzoom; }); if (zp) openImageModal(zp.team + "조 " + zp.authorName, zp.image, zp.caption || "", undefined, zp); return; }
         var b = e.target.closest("[data-pick]"); if (!b) return;
         var post = hqAllPosts.find(function (p) { return p.id === b.dataset.id; }); if (!post) return;
         var obj = {}; obj[b.dataset.pick] = { postId: post.id, team: post.team, authorName: post.authorName };
